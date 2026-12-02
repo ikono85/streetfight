@@ -1318,10 +1318,12 @@ function buildParking(){
  for(const[x,ry]of[[-8.1,Math.PI/2],[8.1,-Math.PI/2],[-18.9,Math.PI/2],[21.6,-Math.PI/2]]){const v=prop('van',vm,.02);v.position.set(x,0,-5.45);v.rotation.y=ry;scene.add(v);statBox(1.05,.95,2.45,x,.95,-5.45)}
  /* néons au plafond (un qui grésille) : tubes lumineux + lumières froides */
  const tubeM=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xe6f0ff,emissiveIntensity:2.4,roughness:.3}),houseM=new THREE.MeshStandardMaterial({color:0x3a3d42,roughness:.6,metalness:.4});
- MAPFX.parking={tubes:[],lights:[]};
- for(const z of[-3.3,1.5])for(let x=-32;x<=32;x+=8){const h=new THREE.Mesh(new THREE.BoxGeometry(1.4,.07,.2),houseM);h.position.set(x,3.17,z);scene.add(h);
-  const t=new THREE.Mesh(new THREE.BoxGeometry(1.25,.04,.08),x===8&&z<0?tubeM.clone():tubeM);t.position.set(x,3.12,z);scene.add(t);if(x===8&&z<0)MAPFX.parking.tubes.push(t)}
- for(const x of[-16,-8,0,8,16]){const L=new THREE.PointLight(0xdde8ff,9,11,2);L.position.set(x,2.95,-1.0);scene.add(L);if(x===8)MAPFX.parking.lights.push(L)}
+ /* luminaires : ton modèle « caged hanging light » (Poly Haven) suspendu sous le plafond, le n° 8 grésille */
+ MAPFX.parking={mats:[],lights:[]};const lumG=new THREE.Group();scene.add(lumG);
+ cosLoad({id:'pk_lum',file:'assets/pk_lum.txt'}).then(tpl=>{for(const z of[-3.3,1.5])for(let x=-32;x<=32;x+=8){const m=tpl.clone(true),fl=x===8&&z<0;
+   m.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=true;if(fl){o.material=o.material.clone();MAPFX.parking.mats.push(o.material)}o.material.emissive.set(0xffffff);o.material.emissiveIntensity=2.6}});
+   m.position.set(x,3.2,z);lumG.add(m)}}).catch(e=>console.warn('luminaire',e));
+ for(const x of[-16,-8,0,8,16]){const L=new THREE.PointLight(0xdde8ff,9,11,2);L.position.set(x,2.4,-1.0);scene.add(L);if(x===8)MAPFX.parking.lights.push(L)}
  /* taches d'huile, flaque, grille d'évacuation */
  const oil=tex(128,128,(g,w,h)=>{g.clearRect(0,0,w,h);for(let i=0;i<5;i++){const x=40+rnd()*48,y=40+rnd()*48,r=20+rnd()*30,gr=g.createRadialGradient(x,y,2,x,y,r);gr.addColorStop(0,'rgba(10,10,12,.75)');gr.addColorStop(1,'rgba(10,10,12,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)}});
  const oilM=new THREE.MeshStandardMaterial({map:oil,transparent:true,roughness:.15,metalness:.4,depthWrite:false});
@@ -1419,7 +1421,7 @@ function buildPont(){
  stat(new CANNON.Box(V(.3,4,8)),-10.3,4,0);stat(new CANNON.Box(V(.3,4,8)),10.3,4,0);stat(new CANNON.Box(V(12,4,.3)),0,4,3.6)}
 function updMaps(dt){const T=performance.now()/1000;
  if(MP===MAPS.parking&&MAPFX.parking){const P=MAPFX.parking;P.ft=(P.ft||0)-dt;if(P.ft<=0){P.on=!P.on||Math.random()<.4;P.ft=P.on?.4+Math.random()*2.6:.04+Math.random()*.12}
-  const k=P.on?1:.06;for(const t of P.tubes)t.material.emissiveIntensity=2.4*k;for(const L of P.lights)L.intensity=9*k}
+  const k=P.on?1:.06;for(const m of P.mats)m.emissiveIntensity=2.6*k;for(const L of P.lights)L.intensity=9*k}
  if(MP===MAPS.pont&&MAPFX.pont){const F=MAPFX.pont;for(const f of F.fls){f.t+=dt*1.6;if(f.t>1)f.t-=1;const k=f.t,s=f.sp;s.position.set(F.bx+Math.sin(T*7+k*9)*.07,.85+k*.75,F.bz+Math.cos(T*5+k*7)*.07);s.scale.set(.5*(1-k*.6),.8*(1-k*.4),1);s.material.opacity=Math.sin(Math.PI*k)*.9}
   F.fl.intensity=12+Math.sin(T*13)*2+Math.sin(T*31)*1.5+Math.random()*1.5;
   for(let i=0;i<F.sv.length;i++){F.sp[i*3+1]+=dt*F.sv[i]*1.4;F.sp[i*3]+=Math.sin(T*3+i)*dt*.25;F.sp[i*3+2]+=Math.cos(T*2+i)*dt*.2;if(F.sp[i*3+1]>3.2){F.sp[i*3]=F.bx+(Math.random()-.5)*.3;F.sp[i*3+1]=.9;F.sp[i*3+2]=F.bz+(Math.random()-.5)*.3}}F.sg.attributes.position.needsUpdate=true}}

@@ -43,7 +43,7 @@ python3 tests/quick.py all      # ou fight / takedown / tdrisk / police
 
 ## Maps
 
-Onglet **Maps** du menu : Rue des Lilas, Parking souterrain (niveau -2, néons, piliers, camionnettes, pas de pluie) et Sous le pont (baril en feu, fresque, la pluie tombe autour). La map choisie est gardée dans le navigateur.
+Onglet **Maps** du menu : Rue des Lilas, Parking souterrain (niveau -2, luminaires grillagés, piliers, camionnettes, pas de pluie), Sous le pont (baril en feu, fresque, la pluie tombe autour) et Cage d'escalier (palier de HLM, ascenseur en panne, minuterie qui coupe, scooter ; à la fin du temps la police arrive à pied, décision aux points). La map choisie est gardée dans le navigateur.
 
 ## Manette et touches
 

@@ -498,6 +498,8 @@ const MAPS={
   build:()=>buildParking(),bg:new THREE.Color(0x050607),fog:[0x07090b,10,36],hemi:[0x9aa8b8,0x16171b,.55],moon:[0xe0ecff,.8,1.5,14,2.5],exp:1.12,rain:false,jojo:[-5.9,-7.45,0],bb:[-1.7,.37,-7.6],polZ:[-.9,2.4],camMax:2.95},
  pont:{name:'Sous le pont',desc:'Sous le périph : baril en feu, graffitis, la pluie tombe tout autour mais pas sur vous',tag:'Sous le périph · 2 h du matin · ça résonne',sw:'linear-gradient(160deg,#24202a,#0c0d12 55%,#ff6a1a)',
   build:()=>buildPont(),bg:skyT,fog:[0x171924,15,64],hemi:[0x7886b8,0x22180f,.5],moon:[0xb4c0ff,.6,-14,11,8],exp:1.2,rain:true,roof:(x,z)=>Math.abs(x)<8.4&&z<16,jojo:[6.9,-6.6,0],bb:[-3.6,.37,-6.4],polZ:[-2.3,2.4]}};
+MAPS.cage={name:'Cage d’escalier',desc:'Palier du 3e d’un HLM : ascenseur en panne, minuterie qui coupe, scooter garé, escaliers qui montent et descendent. Pas de voiture de police ici.',tag:'Bât. C · 3e étage · la minuterie coupe toute seule',sw:'linear-gradient(160deg,#4a5640,#12110f 55%,#e9dcb8)',
+ build:()=>buildCage(),bg:new THREE.Color(0x070707),fog:[0x0c0c0b,10,32],hemi:[0xd8cfb8,0x2a2620,.5],moon:[0xfff0d2,.55,1,9,2.5],exp:1.12,rain:false,bb:[2.9,.37,-3.55],jojo:[-5.6,-3.3,0],polZ:[0,0],camMax:2.85,noCar:true};
 let MP=MAPS.rue;
 /* ---------- combattants ---------- */
 /* marche « Walk - formal » : directions des os extraites image par image du fichier .glb (repère du perso : x = côté gauche, y = haut, z = avant) */
@@ -1025,7 +1027,8 @@ function polReset(){POL.on=false;POL.ph='';POL.grp.visible=false;POL.body.collis
 function polStart(){if(TD)tdEnd();const[A,B]=fighters,pa=A.p.pel.position,pb=B.p.pel.position;
  POL.dir=Math.random()<.5?1:-1;POL.on=true;POL.ph='siren';POL.t=0;POL.hit.clear();POL.tx=(pa.x+pb.x)/2;POL.z=clamp((pa.z+pb.z)/2,MP.polZ[0],MP.polZ[1]);
  POL.body.position.set(POL.tx-POL.dir*46,.92,POL.z);POL.body.velocity.set(0,0,0);POL.body.collisionResponse=true;POL.grp.rotation.y=POL.dir>0?0:Math.PI;POL.grp.visible=true;
- state='police';banner('LA POLICE !',mode==='train'?'Contrôle de police':'Fin du temps',1800);polSiren(true)}
+ state='police';banner('LA POLICE !',mode==='train'?'Contrôle de police':'Fin du temps',1800);polSiren(true);
+ if(MP.noCar){POL.body.position.set(-15,1.5,-2.5);POL.body.collisionResponse=false;POL.grp.visible=false;banner('LA POLICE !',mode==='train'?'Ça monte dans l’escalier…':'Les voisins ont appelé · fin du temps',2200)}}
 function polHit(f){POL.hit.add(f);const s=Math.max(9,Math.abs(POL.body.velocity.x)),pz=POL.body.position.z;
  for(const n of['pel','tor','head']){const b=f.p[n];b.applyImpulse(V(POL.dir*s*b.mass*.95,s*b.mass*.42,(b.position.z-pz)*b.mass*3))}
  f.bal=0;f.down=3.5;f.limp=1;f.att=null;f.hp=Math.max(1,f.hp-15);f.stun=0;
@@ -1037,12 +1040,12 @@ function polFrame(dt){const c=$('clk'),show=mode!=='train'&&S.time>0&&(state==='
  if(state==='fight'&&mode!=='train'&&S.time>0){POL.tLeft-=dt;if(POL.tLeft<=0){POL.tLeft=0;polStart()}}
  if(show){const s=Math.ceil(POL.tLeft),txt=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(c.textContent!==txt)c.textContent=txt;c.classList.toggle('low',s<=10)}c.hidden=!show;
  if(!POL.on)return;POL.t+=dt;const b=POL.body,bx=b.position.x;
- if(POL.ph==='siren'&&POL.t>1.4){POL.ph='drive';b.velocity.set(POL.dir*17,0,0)}
+ if(POL.ph==='siren'&&POL.t>1.4){if(MP.noCar){POL.ph='stop';POL.t=0}else{POL.ph='drive';b.velocity.set(POL.dir*17,0,0)}}
  else if(POL.ph==='drive'){const[A,B]=fighters,mz=(A.p.pel.position.z+B.p.pel.position.z)/2;b.velocity.z=clamp((clamp(mz,-2.3,2.4)-b.position.z)*2,-3,3);/* elle les vise */
   if((bx-POL.tx)*POL.dir>3.5)POL.ph='brake'}
  else if(POL.ph==='brake'){const v=Math.max(0,Math.abs(b.velocity.x)-16*dt);b.velocity.set(POL.dir*v,0,0);if(v<=0){POL.ph='stop';POL.t=0}}
  else if(POL.ph==='stop'&&POL.t>2.6)polEnd();
- else if(POL.ph==='leave'){b.velocity.set(POL.dir*Math.min(18,POL.t*6),0,0);if(POL.t>5)polReset()}
+ else if(POL.ph==='leave'){if(!MP.noCar)b.velocity.set(POL.dir*Math.min(18,POL.t*6),0,0);if(POL.t>(MP.noCar?2.5:5))polReset()}
  POL.grp.position.set(b.position.x,0,b.position.z);
  const fl=Math.floor(POL.t*8)%2,on=POL.ph!=='done'||POL.t<6;POL.lights[0].intensity=on&&fl?55:0;POL.lights[1].intensity=on&&!fl?55:0;POL.barM.emissiveIntensity=on?(fl?3.2:1.2):0;POL.hl.intensity=POL.ph==='siren'?0:40;
  if(POL.snd&&AC){const t=AC.currentTime,p=POL.snd.p,cp=cam.position,dx=b.position.x-cp.x,dz=b.position.z-cp.z,d=Math.hypot(dx,dz)||1,vr=(b.velocity.x*dx+b.velocity.z*dz)/d;
@@ -1436,7 +1439,97 @@ function buildPont(){
  for(let i=0;i<20;i++){const w=4+rnd()*7,h=12+rnd()*30,m=new THREE.Mesh(new THREE.BoxGeometry(w,h,4),farM),sx=rnd()<.5?-1:1;m.position.set(sx*(14+rnd()*48),h/2,-28-rnd()*20);scene.add(m)}
  {const m=new THREE.Sprite(moonS.material);m.position.set(26,25,-50);m.scale.set(12,12,1);scene.add(m)}
  stat(new CANNON.Box(V(.3,4,8)),-10.3,4,0);stat(new CANNON.Box(V(.3,4,8)),10.3,4,0);stat(new CANNON.Box(V(12,4,.3)),0,4,3.6)}
+function buildCage(){
+ /* murs : ton enduit peint (PaintedPlaster009), bas vert foncé et haut crème comme dans les HLM ; sols et marches : le béton de ton pont */
+ const pwT=(u,srgb)=>cT(u,srgb,.5,.5),plaster=c=>new THREE.MeshStandardMaterial({color:c,map:pwT('assets/pw_col.webp',1),normalMap:pwT('assets/pw_nor.webp',0),roughnessMap:pwT('assets/pw_rou.webp',0),aoMap:pwT('assets/pw_ao.webp',0),roughness:1});
+ const UP=plaster(0xf4ecd8),LO=plaster(0x6f7f62),CEIL=plaster(0xe8e6e0);
+ const ovT=u=>cT(u,u.includes('col'),.25,.25),orm=ovT('assets/ov_orm.webp'),conc=c=>new THREE.MeshStandardMaterial({color:c,map:ovT('assets/ov_col.webp'),normalMap:ovT('assets/ov_nor.webp'),roughnessMap:orm,aoMap:orm,roughness:1});
+ const FLOOR=conc(0x8f8a82),STEP=conc(0xaaa59b),dark=new THREE.MeshStandardMaterial({color:0x3a2a22,roughness:.6}),steel=new THREE.MeshStandardMaterial({color:0x9aa0a6,roughness:.35,metalness:.85}),rail=new THREE.MeshStandardMaterial({color:0x4b3a2e,roughness:.45,metalness:.3});
+ const mbox=(w,h,d,m,x,y,z,cast)=>{const b=cbox(w,h,d,x,y,z);b.material=m;b.castShadow=!!cast;return b};
+ /* un pan de mur : vert jusqu'à 1,1 m, filet bois, crème au-dessus */
+ const seg=(x0,x1,z0,z1,y0,y1)=>{const w=x1-x0,d=z1-z0,cx=(x0+x1)/2,cz=(z0+z1)/2;
+  if(y0<1.1){const h=Math.min(1.1,y1)-y0;mbox(w,h,d,LO,cx,y0+h/2,cz)}
+  if(y1>1.1){const a=Math.max(1.1,y0),h=y1-a;mbox(w,h,d,UP,cx,a+h/2,cz)}
+  if(y0<1.1&&y1>1.1){const t=box(w+.012,.045,d+.012,dark,cx,1.1,cz)}};
+ /* sol du palier + bas de la cage, plafond */
+ mbox(13.2,.2,7.4,FLOOR,0,-.1,-.3);mbox(4.4,.2,5.3,FLOOR,-8.8,-.1,.75);
+ mbox(22.6,.3,7.6,CEIL,0,3.55,-.3);
+ /* murs : fond (avec 2 portes et l'ascenseur), gauche avec fenêtre, droite */
+ seg(-11.3,11.3,-4.3,-4.0,0,3.4);
+ seg(-11.3,-11.0,-4.0,-3.2,0,3.4);seg(-11.3,-11.0,-1.6,3.4,0,3.4);seg(-11.3,-11.0,-3.2,-1.6,0,2.0);seg(-11.3,-11.0,-3.2,-1.6,3.0,3.4);
+ seg(11.0,11.3,-4.0,3.4,-3.2,3.4);
+ stat(new CANNON.Box(V(12,3,.15)),0,1.5,-4.15);stat(new CANNON.Box(V(.15,3,4)),-6.45,1.5,-.3);stat(new CANNON.Box(V(.15,3,4)),6.45,1.5,-.3);stat(new CANNON.Box(V(7,3,.3)),0,1.5,3.5);
+ /* fenêtre de la cage : immeuble d'en face, la nuit */
+ {const f=new THREE.MeshStandardMaterial({color:0xe8e6e2,roughness:.5});
+  box(.08,.06,1.7,f,-11.0,2.0,-2.4);box(.08,.06,1.7,f,-11.0,3.0,-2.4);box(.08,1.0,.06,f,-11.0,2.5,-3.22);box(.08,1.0,.06,f,-11.0,2.5,-1.58);box(.08,1.0,.04,f,-11.0,2.5,-2.4);
+  box(.22,.05,1.75,f,-10.9,1.98,-2.4);
+  const g=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1.0),new THREE.MeshStandardMaterial({color:0x9fb4c8,transparent:true,opacity:.14,roughness:.05,metalness:.4}));g.position.set(-11.02,2.5,-2.4);g.rotation.y=Math.PI/2;scene.add(g);
+  const out=new THREE.Mesh(new THREE.PlaneGeometry(9,7),farM);out.position.set(-16,2.2,-2.4);out.rotation.y=Math.PI/2;scene.add(out)}
+ /* escalier qui monte (à gauche) : 8 marches de 17 cm, puis le palier intermédiaire ; rampe en bois sur tubes */
+ for(let i=0;i<8;i++){const h=.17*(i+1),x=-6.6-.3*i-.15;mbox(.3,h,2.1,STEP,x,h/2,-2.95);box(.31,.025,2.1,dark,x+.14,h-.012,-2.95)}
+ mbox(2.0,1.36,2.1,STEP,-10.0,.68,-2.95);
+ for(let i=0;i<=8;i+=2){const x=-6.75-.3*i,y=.17*(i+1);const p=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.9,8),steel);p.position.set(x,y+.45,-1.97);p.castShadow=true;scene.add(p)}
+ {const a=new THREE.Vector3(-6.6,1.07,-1.97),b=new THREE.Vector3(-9.0,2.26,-1.97),m=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,a.distanceTo(b),10),rail);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize());m.castShadow=true;scene.add(m)}
+ /* escalier qui descend (à droite) + garde-corps du palier au-dessus du vide */
+ for(let i=0;i<8;i++){const top=-.17*(i+1),x=6.6+.3*i+.15,h=top+3.2;mbox(.3,h,2.1,STEP,x,-3.2+h/2,-2.95);box(.31,.025,2.1,dark,x-.14,top-.012,-2.95)}
+ mbox(2.0,1.84,2.1,STEP,10.0,-1.36-.92,-2.95);mbox(4.4,.2,5.3,FLOOR,8.8,-3.3,.75);
+ for(let z=-1.9;z<=3.3;z+=.13){const b=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.95,6),steel);b.position.set(6.6,.475,z);scene.add(b)}
+ {const m=new THREE.Mesh(new THREE.BoxGeometry(.07,.05,5.3),rail);m.position.set(6.6,.97,.75);m.castShadow=true;scene.add(m);const m2=new THREE.Mesh(new THREE.BoxGeometry(.04,.03,5.3),steel);m2.position.set(6.6,.1,.75);scene.add(m2)}
+ {const a=new THREE.Vector3(6.6,.97,-1.97),b=new THREE.Vector3(9.0,-.39,-1.97),m=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,a.distanceTo(b),10),rail);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize());scene.add(m)
+  for(let i=0;i<=8;i+=2){const x=6.75+.3*i,y=-.17*(i+1);const p=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.9,8),steel);p.position.set(x,y+.45,-1.97);scene.add(p)}}
+ /* portes d'appartement : ta porte coupe-feu, en bois foncé ; numéros, paillassons */
+ const plate=(t,x,y,z,w=.22,h=.13,bg='#c9a84a',fg='#1a1a1a')=>{const tx=plateT(128,76,(g,W,H)=>{g.fillStyle=bg;g.fillRect(0,0,W,H);g.fillStyle=fg;g.font='900 48px Inter, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,W/2,H/2+3)});vplane(w,h,new THREE.MeshStandardMaterial({map:tx,roughness:.35,metalness:.5}),x,y,z)};
+ for(const[x,n]of[[-3.0,'31'],[4.4,'32']]){const g=new THREE.Group();g.position.set(x,0,-3.92);g.rotation.y=Math.PI/2;g.scale.setScalar(2.15/8.354);scene.add(g);
+  cosLoad({id:'cg_door',file:'assets/pk_door.txt',mats:{'fire door':[0x5a3826,.55,.05]}}).then(t=>{const m=t.clone(true);m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});g.add(m)}).catch(()=>{});
+  plate(n,x,2.32,-3.99);box(.85,.02,.5,new THREE.MeshStandardMaterial({color:0x3b3330,roughness:1}),x,.01,-3.6)}
+ /* ascenseur en panne : portes inox, bouton d'appel, afficheur « 3 », affichette */
+ {const x=.9;box(1.42,2.32,.06,steel,x,1.16,-3.98);const pm=new THREE.MeshStandardMaterial({color:0xb8bec4,roughness:.28,metalness:.9});
+  box(.6,2.1,.04,pm,x-.305,1.05,-3.94);box(.6,2.1,.04,pm,x+.305,1.05,-3.94);
+  const lcd=plateT(96,64,(g,W,H)=>{g.fillStyle='#120606';g.fillRect(0,0,W,H);g.fillStyle='#ff3a1a';g.font='900 48px Inter, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('3',W/2,H/2+3)});
+  vplane(.2,.13,new THREE.MeshStandardMaterial({map:lcd,emissiveMap:lcd,emissive:0xffffff,emissiveIntensity:1.6}),x,2.45,-3.995);
+  box(.12,.26,.03,steel,x+.95,1.1,-3.98);const bt=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.02,14),new THREE.MeshStandardMaterial({color:0x331100,emissive:0xff8a20,emissiveIntensity:2}));bt.rotation.x=Math.PI/2;bt.position.set(x+.95,1.12,-3.96);scene.add(bt);
+  const pan=plateT(256,180,(g,W,H)=>{g.fillStyle='#f6f3ea';g.fillRect(0,0,W,H);g.fillStyle='#c01818';g.font='900 46px Impact, sans-serif';g.textAlign='center';g.fillText('EN PANNE',W/2,70);g.fillStyle='#222';g.font='24px Inter, sans-serif';g.fillText('depuis le 12…',W/2,118);g.fillText('merci de votre',W/2,146);g.fillText('compréhension',W/2,170)});
+  const pp=vplane(.34,.24,new THREE.MeshStandardMaterial({map:pan,roughness:.9}),x-.3,1.55,-3.915);pp.rotation.z=.04}
+ /* minuterie, tableau d'affichage, compteur, tags */
+ {const sw=new THREE.Mesh(new THREE.BoxGeometry(.09,.09,.03),new THREE.MeshStandardMaterial({color:0xddd8cc,roughness:.6}));sw.position.set(-1.9,1.25,-3.98);scene.add(sw);
+  const b=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.015,12),new THREE.MeshStandardMaterial({color:0x331100,emissive:0xffa030,emissiveIntensity:2.5}));b.rotation.x=Math.PI/2;b.position.set(-1.9,1.25,-3.96);scene.add(b);
+  const rg=plateT(256,320,(g,W,H)=>{g.fillStyle='#c79a62';g.fillRect(0,0,W,H);g.fillStyle='#f4f0e6';g.fillRect(14,14,140,190);g.fillRect(166,30,76,100);g.fillStyle='#fff7a8';g.fillRect(40,220,120,80);
+   g.fillStyle='#222';g.font='900 18px Inter, sans-serif';g.fillText('RÈGLEMENT',24,40);g.font='11px Inter, sans-serif';for(let i=0;i<12;i++)g.fillRect(24,52+i*12,100+Math.random()*20,2);g.font='13px Inter';g.fillText('Fête des',176,54);g.fillText('voisins',176,70);g.fillText('Le bruit,',50,246);g.fillText('ça suffit !!',50,264)});
+  vplane(.6,.75,new THREE.MeshStandardMaterial({map:rg,roughness:.9}),2.6,1.7,-3.99);
+  box(.55,.75,.18,new THREE.MeshStandardMaterial({color:0x8f9490,roughness:.55,metalness:.45}),-5.0,2.1,-3.91);plate('EDF',-5.0,2.3,-3.81,.2,.09,'#e8e8e8','#2244aa');
+  for(const[x,y,z,ry,sz]of[[-1.2,2.7,-3.99,0,60],[3.6,2.65,-3.99,0,52],[-11.0,1.45,.4,Math.PI/2,64],[11.0,2.1,.9,-Math.PI/2,58],[-8.2,2.6,-3.99,0,56]]){const t=tex(256,128,(g,w,h)=>{g.clearRect(0,0,w,h);tag(g,16,96,sz)},1,1);t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;
+   const m=vplane(1.3,.65,new THREE.MeshStandardMaterial({map:t,transparent:true,roughness:.8,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}),x,y,z+(ry?(x<0?.02:-.02):.02),ry)}}
+ /* luminaires : tes plafonniers grillagés + ampoules chaudes ; panneau de sortie au-dessus de l'escalier qui descend */
+ MAPFX.cage={mats:[],lights:[],t:25+Math.random()*20,off:0,pol:null};
+ const lg=new THREE.Group();scene.add(lg);
+ cosLoad({id:'pk_lum',file:'assets/pk_lum.txt'}).then(tpl=>{for(const x of[-2.2,3.2]){const m=tpl.clone(true);m.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.emissive.set(0xfff0d0);o.material.emissiveIntensity=2.4;MAPFX.cage.mats.push(o.material)}});m.position.set(x,3.4,-1.2);lg.add(m)}}).catch(()=>{});
+ for(const x of[-2.2,3.2]){const L=new THREE.PointLight(0xffe6c0,11,11,2);L.position.set(x,2.45,-1.2);scene.add(L);MAPFX.cage.lights.push(L)}
+ {const L=new THREE.PointLight(0xffe6c0,4,7,2);L.position.set(-9.6,2.6,-1.5);scene.add(L);MAPFX.cage.lights.push(L)}
+ {const exG=new THREE.Group();exG.position.set(7.8,2.45-2.197*1.5,-3.99+.04*1.5);exG.scale.setScalar(1.5);scene.add(exG);
+  cosLoad({id:'pk_exit',file:'assets/pk_exit.txt'}).then(t=>{const m=t.clone(true);m.traverse(o=>{if(o.isMesh){o.material=new THREE.MeshBasicMaterial({vertexColors:true});o.material.color.setScalar(1.25)}});exG.add(m)}).catch(()=>{});
+  const eg=new THREE.PointLight(0x2aff7a,1.2,3.5,2);eg.position.set(7.8,2.5,-3.6);scene.add(eg)}
+ {const L=new THREE.PointLight(0xffd9a8,3.5,7,2);L.position.set(9.2,-.6,-1.6);scene.add(L);MAPFX.cage.lights.push(L)}/* étage du dessous */
+ /* gyrophares dehors (fin du temps) */
+ {const L=new THREE.PointLight(0x2050ff,0,9,1.6);L.position.set(-12.2,2.4,-2.4);scene.add(L);MAPFX.cage.pol=L}
+ /* ton scooter garé dans le hall (sur sa béquille) */
+ {const g=new THREE.Group();g.position.set(-8.5,0,.9);g.rotation.set(0,.75,.09);scene.add(g);
+  cosLoad({id:'cg_scoot',file:'assets/cg_scoot.txt'}).then(t=>{const m=t.clone(true);m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});g.add(m)}).catch(()=>{})}
+ /* sacs poubelle, poubelle, cartons, canettes, papiers */
+ const bag=new THREE.MeshStandardMaterial({color:0x0c0c0e,roughness:.25,metalness:.1});
+ for(const[x,z,r]of[[5.5,-3.55,.3],[5.95,-3.7,.26],[5.7,-3.2,.24]]){const b=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),bag);b.scale.y=.78;b.position.set(x,r*.74,z);b.castShadow=true;scene.add(b)}
+ {const tm=pbrM(MTX.trash);addProp(new CANNON.Cylinder(.27,.24,.86,12),7,2.05,.6,-3.6,prop('trash',tm,.013,-.43))}
+ {const BM={};for(const k of['box2','box6'])BM[k]=glbM(GTX[k],0);
+  for(const[k,sc,x,z,ry]of[['box6',.01,-1.4,-3.55,.3],['box2',.012,5.2,-2.8,-.6]]){const bb=GEO[k].boundingBox,hx=(bb.max.x-bb.min.x)/2*sc,hy=(bb.max.y-bb.min.y)/2*sc,hz=(bb.max.z-bb.min.z)/2*sc,g=prop(k,BM[k],sc,-hy);
+   addProp(new CANNON.Box(V(hx,hy,hz)),2.5,x,hy+.01,z,g);dyn[dyn.length-1].b.quaternion.setFromEuler(0,ry,0)}}
+ for(let i=0;i<5;i++){const m=prop('can',std(canCols[i%5],.3,.75),.00085,-.062),b=new CANNON.Body({mass:.15,shape:new CANNON.Cylinder(.033,.033,.12,8),position:V((rnd()-.5)*10,.06,-3+rnd()*5.5),collisionFilterGroup:PROP,linearDamping:.3,angularDamping:.3});
+  if(rnd()<.6)b.quaternion.setFromEuler(Math.PI/2,rnd()*6,0);world.addBody(b);m.castShadow=true;scene.add(m);dyn.push({b,m})}
+ {const pm=pbrM(MTX.pap);for(let i=0;i<6;i++){const pp=prop('pap'+(1+i%5),pm,.01);pp.position.set((rnd()-.5)*11,.004,-3.5+rnd()*6);pp.rotation.y=rnd()*6.3;scene.add(pp)}}}
 function updMaps(dt){const T=performance.now()/1000;
+ /* cage d'escalier : la minuterie coupe la lumière de temps en temps, quelqu'un rappuie ; gyrophares bleus à la fenêtre quand la police arrive */
+ if(MP===MAPS.cage&&MAPFX.cage){const C=MAPFX.cage;C.t-=dt;
+  if(C.off>0){C.off-=dt;if(C.off<=0){C.t=30+Math.random()*30;tick();for(const m of C.mats)m.emissiveIntensity=2.4;C.lights.forEach((L,i)=>L.intensity=i<2?11:i===2?4:3.5)}}
+  else if(C.t<=0){C.off=1.1+Math.random()*1.2;tick();for(const m of C.mats)m.emissiveIntensity=0;for(const L of C.lights)L.intensity=.15}
+  const f=Math.floor(T*7)%2;C.pol.intensity=POL.on&&POL.ph!=='done'?(f?60:25):0;C.pol.color.set(f?0x2050ff:0xff2030)}
  if(MP===MAPS.parking&&MAPFX.parking){const P=MAPFX.parking;P.ft=(P.ft||0)-dt;if(P.ft<=0){P.on=!P.on||Math.random()<.4;P.ft=P.on?.4+Math.random()*2.6:.04+Math.random()*.12}
   const k=P.on?1:.06;for(const m of P.mats)m.emissiveIntensity=2.6*k;for(const L of P.lights)L.intensity=9*k}
  if(MP===MAPS.pont&&MAPFX.pont){const F=MAPFX.pont;for(const f of F.fls){f.t+=dt*1.6;if(f.t>1)f.t-=1;const k=f.t,s=f.sp;s.position.set(F.bx+Math.sin(T*7+k*9)*.07,.85+k*.75,F.bz+Math.cos(T*5+k*7)*.07);s.scale.set(.5*(1-k*.6),.8*(1-k*.4),1);s.material.opacity=Math.sin(Math.PI*k)*.9}

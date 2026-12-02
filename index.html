@@ -1272,9 +1272,9 @@ function buildParking(){
  const beamM=concTile(1,8,0x7a7c80);
  for(const x of[-28,-20,-12,-4,4,12,20,28]){const b=new THREE.Mesh(new THREE.BoxGeometry(.5,.45,10),beamM);b.position.set(x,2.98,-2.95);b.receiveShadow=true;scene.add(b)}
  {const b=new THREE.Mesh(new THREE.BoxGeometry(84,.4,.45),beamM);b.position.set(0,3.0,-4.6);scene.add(b)}
- const wall=cbox(84,3.3,.3,0,1.65,-8.1);
- const band=new THREE.MeshStandardMaterial({color:0x2f4a44,roughness:.75});vplane(84,1.0,band,0,.5,-7.94);
- const yel=new THREE.MeshStandardMaterial({color:0xf2c418,roughness:.6});vplane(84,.07,yel,0,1.04,-7.935);
+ /* murs : ton enduit peint « PaintedPlaster009 » (1 motif = 2,4 m), qui s'écaille sur la brique */const pwT=(u,srgb)=>cT(u,srgb,.5,.5),plM=new THREE.MeshStandardMaterial({map:pwT('assets/pw_col.webp',1),normalMap:pwT('assets/pw_nor.webp',0),roughnessMap:pwT('assets/pw_rou.webp',0),aoMap:pwT('assets/pw_ao.webp',0),roughness:1});
+ const wall=cbox(84,3.3,.3,0,1.65,-8.1);wall.material=plM;
+  const yel=new THREE.MeshStandardMaterial({color:0xf2c418,roughness:.6});vplane(84,.07,yel,0,1.04,-7.935);
  stat(new CANNON.Box(V(42,2,.15)),0,2,-8.0);
  /* piliers : bande hachurée jaune et noire en bas, numéro peint */
  const hz=tex(128,128,(g,w,h)=>{g.fillStyle='#f2c418';g.fillRect(0,0,w,h);g.fillStyle='#141414';for(let i=-2;i<6;i++){g.beginPath();g.moveTo(i*32,h);g.lineTo(i*32+32,h);g.lineTo(i*32+96,0);g.lineTo(i*32+64,0);g.fill()}},2,1);
@@ -1338,7 +1338,7 @@ function buildParking(){
  /* pneus empilés près d'un pilier, murs de bout pour fermer le niveau */
  const rub=new THREE.MeshStandardMaterial({color:0x151517,roughness:.85});
  for(let i=0;i<3;i++){const t=new THREE.Mesh(new THREE.TorusGeometry(.3,.12,10,22),rub);t.rotation.x=Math.PI/2;t.position.set(-12.9,.12+i*.24,-6.6);t.castShadow=true;scene.add(t)}
- for(const x of[-42,42])cbox(.3,3.3,12.2,x,1.65,-1.85);
+ for(const x of[-42,42])cbox(.3,3.3,12.2,x,1.65,-1.85).material=plM;
  /* murs invisibles de l'aire de combat */
  stat(new CANNON.Box(V(.3,4,8)),-10.3,4,0);stat(new CANNON.Box(V(.3,4,8)),10.3,4,0);stat(new CANNON.Box(V(12,4,.3)),0,4,3.6)}
 function buildPont(){

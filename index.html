@@ -1557,6 +1557,8 @@ const COS=[
 let SHOPF=null;
 const SH=(()=>{try{const v=JSON.parse(localStorage.getItem('bdr-shop')||'null');if(v&&v.v===1)return v}catch(e){}return{v:1,cash:100,own:[],eq:[{},{}]}})();
 const saveSh=()=>{try{localStorage.setItem('bdr-shop',JSON.stringify(SH))}catch(e){}};
+/* cadeau unique : 5000 billets offerts une seule fois par navigateur */
+if(!SH.gift1){SH.cash+=5000;SH.gift1=1;saveSh()}
 const COSM={};/* modèles chargés */
 function cosLoad(it){if(COSM[it.id])return COSM[it.id];
  return COSM[it.id]=fetch(it.file).then(r=>r.text()).then(t=>{const b=Uint8Array.from(atob(t.trim()),c=>c.charCodeAt(0));return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()})

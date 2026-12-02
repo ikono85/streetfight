@@ -35,7 +35,7 @@ async def run(which):
         pg.on('pageerror',lambda e:errs.append(str(e)))
         pg.on('console',lambda m:errs.append(m.text) if m.type=='error' and 'Failed to load resource' not in m.text else None)
         st=lambda:pg.evaluate("__game.fighters.map(f=>({hp:Math.round(f.hp),y:+f.p.pel.position.y.toFixed(2),ko:f.ko}))")
-        for sc in (['fight','takedown','police'] if which=='all' else [which]):
+        for sc in (['fight','takedown','tdrisk','police'] if which=='all' else [which]):
             await pg.goto(url);await pg.wait_for_timeout(1500)
             w0=time.time()
             if sc=='fight':
@@ -52,6 +52,39 @@ async def run(which):
                 await pg.keyboard.up('KeyD');await pg.keyboard.press('KeyG');await sim(pg,3.2)
                 for k in ['KeyJ','KeyK','KeyJ']:await pg.keyboard.press(k);await sim(pg,.4)
                 await pg.keyboard.press('KeyG');await sim(pg,2)
+            elif sc=='tdrisk':
+                await pg.click('[data-act=train]');await sim(pg,1)
+                D="Math.hypot(...['x','z'].map(a=>__game.fighters[0].p.pel.position[a]-__game.fighters[1].p.pel.position[a])).toFixed(2)"
+                TDS_="(window.__TD&&__TD())"
+                async def reset(d=1.9):
+                    await pg.keyboard.press('KeyR');await sim(pg,1.0)
+                    await pg.evaluate("d=>{const[A,B]=__game.fighters,dx=(B.p.pel.position.x-d)-A.p.pel.position.x;for(const{b}of A.list)b.position.x+=dx}",d);await sim(pg,.6)
+                await reset()
+                # 1) réussite depuis 1,9 m : l'élan comble la distance
+                await pg.evaluate("__game.fighters[0].p.pel.position.x;0")
+                print('  dist départ',await pg.evaluate(D))
+                ok=await pg.evaluate("__game.fighters[0].takedown()");await sim(pg,.5)
+                print('  1 élan lancé',ok,' TD actif',await pg.evaluate("!!__game.TD()"),' dist',await pg.evaluate(D))
+                await sim(pg,2.6)
+                for _ in range(8):
+                    await pg.keyboard.press('KeyJ');await sim(pg,.45)
+                await sim(pg,2)
+                print('    après 8 coups : TD',await pg.evaluate("!!__game.TD()"),' persos',await st())
+                # 2) sprawl du mannequin
+                await reset()
+                await pg.evaluate("__game.fighters[0].takedown()");await sim(pg,.15);await pg.evaluate("__game.fighters[1].sprawl()");await sim(pg,.5)
+                print('  2 sprawl : TD',await pg.evaluate("!!__game.TD()"),' attaquant bal/down',await pg.evaluate("[__game.fighters[0].bal.toFixed(2),__game.fighters[0].down.toFixed(2)]"),await st())
+                await sim(pg,2)
+                # 3) esquive latérale -> raté
+                await reset()
+                await pg.evaluate("__game.fighters[1].dgT.set(0,0,1)");await pg.evaluate("__game.fighters[0].takedown()");await sim(pg,.6)
+                print('  3 esquive : TD',await pg.evaluate("!!__game.TD()"),' attaquant down',await pg.evaluate("__game.fighters[0].down.toFixed(2)"),await st())
+                await pg.evaluate("__game.fighters[1].dgT.set(0,0,0)");await sim(pg,2)
+                # 4) l'IA tente, le joueur sprawl avec G
+                await reset()
+                await pg.evaluate("__game.fighters[1].takedown()");await sim(pg,.2);await pg.keyboard.press('KeyG');await sim(pg,.5)
+                print('  4 joueur sprawl : TD',await pg.evaluate("!!__game.TD()"),' IA down',await pg.evaluate("__game.fighters[1].down.toFixed(2)"),await st())
+                await sim(pg,2)
             elif sc=='police':
                 await pg.click('[data-act=train]');await sim(pg,1);await pg.keyboard.press('KeyV');await sim(pg,6)
             print(f'{sc:9s} {time.time()-w0:5.1f}s  état={await pg.evaluate("__game.state")}  persos={await st()}')

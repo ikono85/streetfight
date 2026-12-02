@@ -23,7 +23,7 @@ python3 -m http.server 8000
 | U / O | crochet gauche / droit |
 | L · I | coup de pied · high kick |
 | Y · T | coup de genou · coup de tête |
-| G | takedown, puis J / K pour frapper au sol, G pour se relever |
+| G | takedown (élan visible, peut rater), puis J / K pour frapper au sol (5 coups max), G pour se relever. Pendant l'élan de l'adversaire : sprawl. Au sol en dessous : marteler G pour se dégager |
 | H | garde |
 | Shift + direction | esquive du buste |
 | Espace (maintenir) | saut, plus haut si on maintient |
@@ -37,5 +37,5 @@ python3 -m http.server 8000
 
 ```bash
 pip install playwright && npm i three@0.160.0 cannon-es@0.20.0 --prefix /tmp/sf_test
-python3 tests/quick.py all      # ou fight / takedown / police
+python3 tests/quick.py all      # ou fight / takedown / tdrisk / police
 ```

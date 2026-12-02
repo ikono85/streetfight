@@ -40,3 +40,17 @@ python3 -m http.server 8000
 pip install playwright && npm i three@0.160.0 cannon-es@0.20.0 --prefix /tmp/sf_test
 python3 tests/quick.py all      # ou fight / takedown / tdrisk / police
 ```
+
+## Maps
+
+Onglet **Maps** du menu : Rue des Lilas, Parking souterrain (niveau -2, néons, piliers, camionnettes, pas de pluie) et Sous le pont (baril en feu, fresque, la pluie tombe autour). La map choisie est gardée dans le navigateur.
+
+## Manette et touches
+
+Manette prise en charge (disposition standard Xbox / PlayStation), y compris dans les menus. Toutes les touches se changent dans **Commandes** (2 touches clavier + 1 bouton manette par action), sauvegardées dans le navigateur.
+
+## Jojo
+
+Personnage secondaire : un SDF qui fume contre le mur, regarde le combat quelques secondes, puis jette sa cigarette et balance les bouteilles de ses caisses de bière sur les deux combattants (projectiles physiques, dégâts, chutes) jusqu'à la fin du combat. Options : Jojo oui/non, bouteilles illimitées ou 2 caisses (24). À l'entraînement, G l'énerve ou le calme.
+
+Assets réutilisés : modèle + animation « cigarette » (UE4), 3 lancers Mixamo (Throw Object, jeter violant, Throw) transférés sur son squelette, caisse de bière et ses bouteilles, cigarette du kit fumeur.

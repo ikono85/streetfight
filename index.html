@@ -1267,7 +1267,7 @@ const vplane=(w,h,mat,x,y,z,ry=0)=>{const m=new THREE.Mesh(new THREE.PlaneGeomet
 const MAPFX={};
 function buildParking(){
  /* sol en béton lissé, plafond bas, poutres, piliers numérotés, mur du fond peint */
- const fl=new THREE.Mesh(new THREE.PlaneGeometry(84,14),concTile(60,10,0x8e9096,.85));fl.material.metalness=.06;fl.rotation.x=-Math.PI/2;fl.position.set(0,0,-1.2);fl.receiveShadow=true;scene.add(fl);
+ /* sol : ton asphalte PBR « fresh asphalt » (1 motif = 2 m) */const pkT=(u,srgb)=>cT(u,srgb,42,7);const fl=new THREE.Mesh(new THREE.PlaneGeometry(84,14),new THREE.MeshStandardMaterial({map:pkT('assets/pk_col.webp',1),normalMap:pkT('assets/pk_nor.webp',0),roughnessMap:pkT('assets/pk_rou.webp',0),roughness:1,metalness:0,normalScale:new THREE.Vector2(.9,.9)}));fl.rotation.x=-Math.PI/2;fl.position.set(0,0,-1.2);fl.receiveShadow=true;scene.add(fl);
  const ce=cbox(84,.36,12.2,0,3.38,-1.85);ce.material=concTile(1,1,0x6d6f74);
  const beamM=concTile(1,8,0x7a7c80);
  for(const x of[-28,-20,-12,-4,4,12,20,28]){const b=new THREE.Mesh(new THREE.BoxGeometry(.5,.45,10),beamM);b.position.set(x,2.98,-2.95);b.receiveShadow=true;scene.add(b)}

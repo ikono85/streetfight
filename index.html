@@ -1549,14 +1549,18 @@ function jjFrame(dt){if(!JJ.ready)return;
 /* ---------- shop cosmétique : tes modèles 3D, achetés avec les billets gagnés en combat, équipés sur Kévin ou Dédé ---------- */
 /* catalogue : un objet = un de tes fichiers 3D ; fit = taille, position et rotation sur l'os (tête, buste…) */
 const COS=[
- {id:'gucci',name:'Casquette Gucci',cat:'Casquettes',slot:'head',bone:'head',price:300,file:'assets/cos_gucci.txt',fit:{s:.205,p:[0,.03,-.008],r:[-.2,0,0]}}];
+ {id:'gucci',name:'Casquette Gucci',cat:'Casquettes',slot:'head',bone:'head',price:300,file:'assets/cos_gucci.txt',fit:{s:.205,p:[0,.03,-.008],r:[-.2,0,0]}},
+ /* sacs à dos : tes modèles sont arrivés sans textures, couleurs provisoires par matériau [couleur, rugosité, métal] */
+ {id:'eastpak',name:'Sac à dos Eastpak',cat:'Sacs',slot:'back',bone:'tor',price:250,file:'assets/cos_eastpak.txt',fit:{s:.115,p:[0,-.05,-.26],r:[0,0,0]},
+  mats:{Fabric:[0x1b1c21,.85,0],Straps:[0x121215,.8,0],Ribbons:[0xb31b22,.7,0],Metal:[0xb9bcc3,.35,.85],'Black Plastic':[0x0d0d10,.5,0]}},
+ {id:'backpack',name:'Sac à dos',cat:'Sacs',slot:'back',bone:'tor',price:200,file:'assets/cos_backpack.txt',fit:{s:.118,p:[0,-.22,-.26],r:[0,Math.PI,0]},mats:{backpack:[0x3b4232,.85,0]}}];
 let SHOPF=null;
 const SH=(()=>{try{const v=JSON.parse(localStorage.getItem('bdr-shop')||'null');if(v&&v.v===1)return v}catch(e){}return{v:1,cash:100,own:[],eq:[{},{}]}})();
 const saveSh=()=>{try{localStorage.setItem('bdr-shop',JSON.stringify(SH))}catch(e){}};
 const COSM={};/* modèles chargés */
 function cosLoad(it){if(COSM[it.id])return COSM[it.id];
  return COSM[it.id]=fetch(it.file).then(r=>r.text()).then(t=>{const b=Uint8Array.from(atob(t.trim()),c=>c.charCodeAt(0));return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()})
-  .then(buf=>new Promise((res,rej)=>new GLTFLoader().parse(buf,'',g=>res(g.scene),rej)))}
+  .then(buf=>new Promise((res,rej)=>new GLTFLoader().parse(buf,'',g=>{if(it.mats)g.scene.traverse(o=>{const m=o.isMesh&&it.mats[o.material.name];if(m){o.material.map=null;o.material.color.set(m[0]);o.material.roughness=m[1];o.material.metalness=m[2];o.material.needsUpdate=true}});res(g.scene)},rej)))}
 function cosApply(f){if(!f||!f.mesh)return;const eq=SH.eq[f.id]||{};
  for(const k in(f.cos||{}))if(f.cos[k]){f.cos[k].parent&&f.cos[k].parent.remove(f.cos[k])}f.cos={};
  for(const slot in eq){const it=COS.find(c=>c.id===eq[slot]);if(!it||!SH.own.includes(it.id))continue;

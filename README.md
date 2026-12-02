@@ -24,6 +24,7 @@ python3 -m http.server 8000
 | L · I | coup de pied · high kick |
 | Y · T | coup de genou · coup de tête |
 | G | takedown (élan visible, peut rater), puis J / K pour frapper au sol (5 coups max), G pour se relever. Pendant l'élan de l'adversaire : sprawl. Au sol en dessous : marteler G pour se dégager |
+| B | en entraînement : le mannequin te fait un takedown (pour t'entraîner au sprawl et au dégagement) |
 | H | garde |
 | Shift + direction | esquive du buste |
 | Espace (maintenir) | saut, plus haut si on maintient |

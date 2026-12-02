@@ -161,7 +161,7 @@ kbd{font:13px Bungee,sans-serif;background:#fff6e8;color:#140f16;border-radius:5
 <div id="clk" hidden></div><div id="tdg" hidden><span></span><div><i></i></div></div>
 <div id="bbHint"></div>
 <input type="file" id="bbIn" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac,.opus" multiple hidden><input type="file" id="bbDirIn" webkitdirectory multiple hidden>
-<div id="help">ZQSD bouger · J / K poings · U / O crochets · L pied · I high kick · Y genou · T coup de tête · G takedown (ou sprawl pendant le sien) · E boombox · V police (entraînement) · H garde · Shift esquive · Espace saut (maintenir) · R recommencer · P pluie · N musique · Échap pause</div>
+<div id="help">ZQSD bouger · J / K poings · U / O crochets · L pied · I high kick · Y genou · T coup de tête · G takedown (ou sprawl pendant le sien) · E boombox · V police (entraînement) · B takedown du mannequin (entraînement) · H garde · Shift esquive · Espace saut (maintenir) · R recommencer · P pluie · N musique · Échap pause</div>
 <div id="touch">
  <div class="pad"><span></span><button data-k="KeyW">▲</button><span></span><button data-k="KeyA">◀</button><span></span><button data-k="KeyD">▶</button><span></span><button data-k="KeyS">▼</button><span></span></div>
  <div class="act"><button data-k="KeyJ">J</button><button data-k="KeyK">K</button><button data-k="Space">Saut</button><button data-k="KeyL">Pied</button><button data-k="KeyU">Croch.</button><button data-k="KeyI">High</button><button data-k="KeyY">Genou</button><button data-k="KeyT">Tête</button><button data-k="KeyG">Takedown</button><button data-k="KeyE">♪</button><button data-k="ShiftLeft">Esq.</button><button data-k="KeyH">Garde</button></div>
@@ -996,6 +996,7 @@ function press(c){
  if(mode==='train'&&/^Digit[0-7]$/.test(c)){const n=+c.slice(5);window.__koForce=n?KO_TYPES[n-1]:null;trainInfo($('info').firstChild?$('info').firstChild.textContent:'');return}
  if(state!=='fight'&&state!=='police')return;const me=fighters[0];
  if(c==='KeyV'){if(mode==='train'&&(!POL.on||POL.ph==='leave'))polStart();return}
+ if(c==='KeyB'&&mode==='train'){/* le mannequin tente un takedown : pour s'entraîner au sprawl et au dégagement */if(!TD&&!fighters[1].takedown())trainInfo('Takedown du mannequin : approche-toi à moins de 2 m');return}
  if(BB.near&&/^Key[EFXC]$/.test(c)){if(c==='KeyE')BB.on?bbPause():bbPlay();else if(c==='KeyF')bbNext(1);else if(c==='KeyX')bbNext(-1);else $('bbIn').click();return}
  if(TD){tdInput(me,c);return}
  if(c==='KeyJ')me.attack('laL');else if(c==='KeyK')me.attack('laR');else if(c==='KeyL')me.attack('llR');else if(c==='KeyI')me.attack('llR',true);else if(c==='KeyY')me.attack('llR',false,false,true);else if(c==='KeyT')me.attack('head');else if(c==='KeyG'){if(me.opp&&me.opp.sh&&!me.sh)me.sprawl();else me.takedown()}else if(c==='KeyU')me.attack('laL',false,true);else if(c==='KeyO')me.attack('laR',false,true);else if(c==='Space')me.jump();

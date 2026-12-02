@@ -1272,7 +1272,7 @@ function buildParking(){
  const beamM=concTile(1,8,0x7a7c80);
  for(const x of[-28,-20,-12,-4,4,12,20,28]){const b=new THREE.Mesh(new THREE.BoxGeometry(.5,.45,10),beamM);b.position.set(x,2.98,-2.95);b.receiveShadow=true;scene.add(b)}
  {const b=new THREE.Mesh(new THREE.BoxGeometry(84,.4,.45),beamM);b.position.set(0,3.0,-4.6);scene.add(b)}
- /* murs : ton enduit peint « PaintedPlaster009 » (1 motif = 2,4 m), qui s'écaille sur la brique */const pwT=(u,srgb)=>cT(u,srgb,.5,.5),plM=new THREE.MeshStandardMaterial({map:pwT('assets/pw_col.webp',1),normalMap:pwT('assets/pw_nor.webp',0),roughnessMap:pwT('assets/pw_rou.webp',0),aoMap:pwT('assets/pw_ao.webp',0),roughness:1});
+ /* murs : le béton de ton pont « concrete overpass » (1 motif = 4,8 m, comme sur le pont) */const pwT=(u,srgb)=>cT(u,srgb,.25,.25),orm=pwT('assets/ov_orm.webp',0),plM=new THREE.MeshStandardMaterial({map:pwT('assets/ov_col.webp',1),normalMap:pwT('assets/ov_nor.webp',0),roughnessMap:orm,metalnessMap:orm,aoMap:orm,roughness:1,metalness:1});
  const wall=cbox(84,3.3,.3,0,1.65,-8.1);wall.material=plM;
   const yel=new THREE.MeshStandardMaterial({color:0xf2c418,roughness:.6});vplane(84,.07,yel,0,1.04,-7.935);
  stat(new CANNON.Box(V(42,2,.15)),0,2,-8.0);

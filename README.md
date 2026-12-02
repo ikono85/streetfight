@@ -54,3 +54,7 @@ Manette prise en charge (disposition standard Xbox / PlayStation), y compris dan
 Personnage secondaire : un SDF qui fume contre le mur, regarde le combat quelques secondes, puis jette sa cigarette et balance les bouteilles de ses caisses de bière sur les deux combattants (projectiles physiques, dégâts, chutes) jusqu'à la fin du combat. Options : Jojo oui/non, bouteilles illimitées ou 2 caisses (24). À l'entraînement, G l'énerve ou le calme.
 
 Assets réutilisés : modèle + animation « cigarette » (UE4), 3 lancers Mixamo (Throw Object, jeter violant, Throw) transférés sur son squelette, caisse de bière et ses bouteilles, cigarette du kit fumeur.
+
+## Shop
+
+Onglet **Shop** du menu : cosmétiques achetés avec les billets gagnés en combat (40 par manche gagnée, 150 par victoire, 40 en cas de défaite ; 100 au départ), équipables sur Kévin ou Dédé. Achats et tenues gardés dans le navigateur. Pour ajouter un objet : le modèle allégé va dans `assets/cos_<id>.txt` (GLB compressé) et une ligne dans le catalogue `COS` (catégorie, emplacement, prix, réglage taille/position).

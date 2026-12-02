@@ -1297,7 +1297,7 @@ function buildParking(){
  const hzM=new THREE.MeshStandardMaterial({map:hz,roughness:.7});
  let pn=1;
  for(const[x,z]of[[-20,-5.3],[-12,-5.3],[-4,-5.3],[4,-5.3],[12,-5.3],[20,-5.3],[-20,4.7],[-12,4.7],[12,4.7],[20,4.7]]){
-  const pl=cbox(.62,3.2,.62,x,1.6,z);pl.castShadow=true;const hb=new THREE.Mesh(new THREE.BoxGeometry(.64,.55,.64),hzM);hb.position.set(x,.275,z);hb.castShadow=hb.receiveShadow=true;scene.add(hb);
+  const pl=cbox(.62,3.2,.62,x,1.6,z);pl.material=plM;pl.castShadow=true;/* même béton que les murs, sans bande jaune */
   const n='B'+(pn++),nt=plateT(128,80,(g,w,h)=>{g.fillStyle='#e9e4d6';g.fillRect(0,0,w,h);g.fillStyle='#1c2a6a';g.font='900 54px Inter, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(n,w/2,h/2+3)});
   vplane(.46,.29,new THREE.MeshStandardMaterial({map:nt,roughness:.6}),x,1.75,z+.315);
   stat(new CANNON.Box(V(.31,1.6,.31)),x,1.6,z)}

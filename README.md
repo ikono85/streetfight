@@ -58,3 +58,15 @@ Assets réutilisés : modèle + animation « cigarette » (UE4), 3 lancers Mixam
 ## Shop
 
 Onglet **Shop** du menu : cosmétiques achetés avec les billets gagnés en combat (40 par manche gagnée, 150 par victoire, 40 en cas de défaite ; 100 au départ), équipables sur Kévin ou Dédé. Achats et tenues gardés dans le navigateur. Pour ajouter un objet : le modèle allégé va dans `assets/cos_<id>.txt` (GLB compressé) et une ligne dans le catalogue `COS` (catégorie, emplacement, prix, réglage taille/position).
+
+## Qualité graphique et FPS
+
+Dans **Options → Qualité graphique** :
+- **Auto** (par défaut) : commence en Haut (Moyen sur téléphone). Si un combat tourne sous 45 images/s pendant 4 s, la qualité baisse d'un cran ; le jeu s'en souvient. Recliquer sur Auto relance la détection.
+- **Bas** : pas d'ombres, image un peu moins nette, moins de pluie.
+- **Moyen** : ombres de la lune + d'une seule lampe (la plus proche), cartes d'ombre moitié moins grandes.
+- **Haut** : tout.
+
+**Options → Compteur FPS** affiche les images/s et le niveau de qualité en haut à gauche.
+
+Chargement : la voiture de police n'est téléchargée qu'une fois un combat lancé (pas sur la Cage d'escalier, où elle ne sert pas), et l'animation de Jojo a été allégée (1,1 Mo → 450 Ko, mouvement identique à l'œil).

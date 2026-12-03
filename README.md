@@ -106,3 +106,15 @@ Certains claviers ne prennent que 3 ou 4 touches à la fois ; si une touche ne r
 - **Réglages** : un panneau à onglets — Partie · Image & son · Commandes · Crédits (← → sur les onglets, ou LB / RB à la manette).
 - **Pause** : Reprendre · Recommencer · Réglages · Menu principal.
 - Échap (ou B à la manette) revient en arrière partout.
+
+## En ligne (avec un ami, par code)
+
+Menu → Jouer → **En ligne**.
+
+- **Créer une partie** : le jeu affiche un code de 5 caractères (et un bouton « Copier le lien »). Tu joues Kévin.
+- **Rejoindre** : ton ami tape le code (ou ouvre le lien `…/streetfight/?join=CODE`). Il joue Dédé.
+- Quand il est connecté, l'hôte clique **Lancer le combat**. La map, les manches et la durée sont celles de l'hôte.
+
+Comment ça marche : connexion directe entre les deux navigateurs (WebRTC). Le service gratuit PeerJS sert seulement à mettre les deux joueurs en relation, puis ses serveurs relais prennent le relais si une box bloque la connexion directe. L'hôte fait tourner le combat ; l'invité envoie ses touches et reçoit ~30 fois par seconde la position des ragdolls, affichée en douceur. Le ping s'affiche en haut à gauche.
+
+En ligne : pas de Jojo ni de voiture de police (à la fin du temps, sirène puis décision aux points), la pause n'arrête pas le jeu, seul l'hôte peut lancer une revanche ou changer de map.

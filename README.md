@@ -118,3 +118,17 @@ Menu → Jouer → **En ligne**.
 Comment ça marche : connexion directe entre les deux navigateurs (WebRTC). Le service gratuit PeerJS sert seulement à mettre les deux joueurs en relation, puis ses serveurs relais prennent le relais si une box bloque la connexion directe. L'hôte fait tourner le combat ; l'invité envoie ses touches et reçoit ~30 fois par seconde la position des ragdolls, affichée en douceur. Le ping s'affiche en haut à gauche.
 
 En ligne : pas de Jojo ni de voiture de police (à la fin du temps, sirène puis décision aux points), la pause n'arrête pas le jeu, seul l'hôte peut lancer une revanche ou changer de map.
+
+## Coups en capture de mouvement
+
+Les poings et les coups de pied utilisent de vraies animations (KinemIQ), converties en directions de segments que le ragdoll suit avec ses muscles. Pendant l'impact, le poing ou le pied est guidé vers la cible pour que le coup touche.
+
+| Touche | Normal | En garde (garde maintenue) |
+|---|---|---|
+| Poing gauche | jab | coup au corps gauche |
+| Poing droit | direct | coup au corps droit |
+| Crochet gauche / droit | crochet | uppercut |
+| Coup de pied | roundhouse au corps | side kick (repousse) |
+| High kick | high kick | coup de pied retourné |
+
+Réglages → Partie → **Coups** : « Capture » (par défaut) ou « Classiques » pour revenir aux anciens coups. L'IA utilise aussi les nouveaux coups.

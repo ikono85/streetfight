@@ -70,3 +70,9 @@ Dans **Options → Qualité graphique** :
 **Options → Compteur FPS** affiche les images/s et le niveau de qualité en haut à gauche.
 
 Chargement : la voiture de police n'est téléchargée qu'une fois un combat lancé (pas sur la Cage d'escalier, où elle ne sert pas), et l'animation de Jojo a été allégée (1,1 Mo → 450 Ko, mouvement identique à l'œil).
+
+## Tutoriel et écran de fin
+
+- **Tutoriel** (menu principal) : 5 étapes avec le mannequin — bouger, frapper, garder (le mannequin frappe), esquiver, takedown. Une barre montre la progression ; 100 💵 la première fois. Tant qu'il n'est pas fini, le menu le met en avant.
+- **Barre d'aide** réduite à l'essentiel ; toutes les touches restent dans Commandes.
+- **Écran de fin de match** : score, stats des deux combattants (coups touchés, dégâts, coups bloqués, takedowns, temps au sol), billets gagnés, et les boutons Revanche / Changer de map / Shop / Menu principal. Échap ramène au menu.

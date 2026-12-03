@@ -130,5 +130,12 @@ Les poings et les coups de pied utilisent de vraies animations (KinemIQ), conver
 | Crochet gauche / droit | crochet | uppercut |
 | Coup de pied | roundhouse au corps | side kick (repousse) |
 | High kick | high kick | coup de pied retourné |
+| Coup de genou | genou | **Armada** (capoeira, coup tournant) |
+| Coup de tête | coup de tête | **Martelo** (capoeira, passe tête en bas) |
+| Takedown (collé à lui) | takedown | **Hell Slammer** (tu l'agrippes, le retournes et l'écrases, 22 dégâts) |
+
+Enchaînement : **direct puis crochet droit** (dans la seconde) = crochet balancé.
+
+Le Martelo et le Hell Slammer sont joués en « marionnette » (comme le takedown) : tout le corps suit la capture, même tête en bas.
 
 Réglages → Partie → **Coups** : « Capture » (par défaut) ou « Classiques » pour revenir aux anciens coups. L'IA utilise aussi les nouveaux coups.

@@ -76,3 +76,25 @@ Chargement : la voiture de police n'est téléchargée qu'une fois un combat lan
 - **Tutoriel** (menu principal) : 5 étapes avec le mannequin — bouger, frapper, garder (le mannequin frappe), esquiver, takedown. Une barre montre la progression ; 100 💵 la première fois. Tant qu'il n'est pas fini, le menu le met en avant.
 - **Barre d'aide** réduite à l'essentiel ; toutes les touches restent dans Commandes.
 - **Écran de fin de match** : score, stats des deux combattants (coups touchés, dégâts, coups bloqués, takedowns, temps au sol), billets gagnés, et les boutons Revanche / Changer de map / Shop / Menu principal. Échap ramène au menu.
+
+## 2 joueurs en local
+
+Menu → **2 joueurs**. Le joueur 1 joue Kévin, le joueur 2 joue Dédé. Chaque joueur choisit Clavier, Manette 1 ou Manette 2 :
+
+- **Clavier + manette** : le joueur au clavier garde ses touches habituelles (celles de Commandes), l'autre joue à la manette.
+- **Deux manettes** : appuie sur un bouton d'une manette dans le panneau pour voir si c'est la 1 ou la 2.
+- **Deux sur un clavier** : dispositions fixes, une de chaque côté.
+
+| Action | J1 (gauche) | J2 (droite) |
+|---|---|---|
+| Bouger | Z Q S D (W A S D en QWERTY) | flèches |
+| Poings | F G | K L (pavé 1 2) |
+| Crochets | R T | I O (pavé 4 5) |
+| Pied · high kick | V B | , . (pavé 3 6) |
+| Genou · tête | C X | M / (pavé 7 8) |
+| Takedown | E | U (pavé 9) |
+| Garde | A (Q en QWERTY) | J (pavé 0) |
+| Esquive | Maj gauche | Maj droite (pavé .) |
+| Saut | Espace | Entrée |
+
+Certains claviers ne prennent que 3 ou 4 touches à la fois ; si une touche ne répond pas, passez sur une manette. Les billets gagnés vont dans le porte-monnaie commun.

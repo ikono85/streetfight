@@ -39,12 +39,12 @@ async def run(which):
             await pg.goto(url);await pg.wait_for_timeout(1500)
             w0=time.time()
             if sc=='fight':
-                await pg.click('[data-act=fight]');await sim(pg,1)
+                await pg.evaluate("document.querySelector('[data-act=fight]').click()");await sim(pg,1)
                 for k in ['KeyD','KeyJ','KeyK','KeyL','KeyN','Semicolon','KeyO','KeyU']:
                     await pg.keyboard.down(k);await pg.wait_for_timeout(150);await pg.keyboard.up(k)
                 await sim(pg,8)
             elif sc=='takedown':
-                await pg.click('[data-act=train]');await sim(pg,1)
+                await pg.evaluate("document.querySelector('[data-act=train]').click()");await sim(pg,1)
                 await pg.keyboard.down('KeyD')
                 for _ in range(200):
                     if await pg.evaluate("Math.hypot(...['x','z'].map(a=>__game.fighters[0].p.pel.position[a]-__game.fighters[1].p.pel.position[a]))")<1.15:break
@@ -53,7 +53,7 @@ async def run(which):
                 for k in ['KeyJ','KeyK','KeyJ']:await pg.keyboard.press(k);await sim(pg,.4)
                 await pg.keyboard.press('KeyF');await sim(pg,2)
             elif sc=='tdrisk':
-                await pg.click('[data-act=train]');await sim(pg,1)
+                await pg.evaluate("document.querySelector('[data-act=train]').click()");await sim(pg,1)
                 D="Math.hypot(...['x','z'].map(a=>__game.fighters[0].p.pel.position[a]-__game.fighters[1].p.pel.position[a])).toFixed(2)"
                 TDS_="(window.__TD&&__TD())"
                 async def reset(d=1.9):
@@ -86,7 +86,7 @@ async def run(which):
                 print('  4 joueur sprawl : TD',await pg.evaluate("!!__game.TD()"),' IA down',await pg.evaluate("__game.fighters[1].down.toFixed(2)"),await st())
                 await sim(pg,2)
             elif sc=='police':
-                await pg.click('[data-act=train]');await sim(pg,1);await pg.keyboard.press('KeyV');await sim(pg,6)
+                await pg.evaluate("document.querySelector('[data-act=train]').click()");await sim(pg,1);await pg.keyboard.press('KeyV');await sim(pg,6)
             print(f'{sc:9s} {time.time()-w0:5.1f}s  état={await pg.evaluate("__game.state")}  persos={await st()}')
         print('erreurs JS :',errs or 'aucune');await b.close()
 if __name__=='__main__':

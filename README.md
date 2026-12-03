@@ -98,3 +98,11 @@ Menu → **2 joueurs**. Le joueur 1 joue Kévin, le joueur 2 joue Dédé. Chaque
 | Saut | Espace | Entrée |
 
 Certains claviers ne prennent que 3 ou 4 touches à la fois ; si une touche ne répond pas, passez sur une manette. Les billets gagnés vont dans le porte-monnaie commun.
+
+## Menus
+
+- **Menu principal** : Jouer · Shop · Réglages.
+- **Jouer** (sous-menu) : Combat · 2 joueurs · Entraînement · Tutoriel · Map · ← Retour.
+- **Réglages** : un panneau à onglets — Partie · Image & son · Commandes · Crédits (← → sur les onglets, ou LB / RB à la manette).
+- **Pause** : Reprendre · Recommencer · Réglages · Menu principal.
+- Échap (ou B à la manette) revient en arrière partout.

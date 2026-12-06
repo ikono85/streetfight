@@ -740,11 +740,11 @@ const eyeM=new THREE.MeshBasicMaterial({color:0x111111});
    en (avant, vers l'extérieur, haut). Effets : part des dégâts encaissés quand le coup est bloqué (tête, bras, ventre ; null = pas bloqué),
    vitesse de déplacement en garde, et bonus propre au style */
 const GSN=['Garde haute','Peek-a-boo','Philly shell','Garde longue','Garde croisée','Mains basses'];
-const GSD=[
- {p:[[[.3,-.03,-.85],[.12,-.42,1]],[[.3,-.03,-.85],[.12,-.42,1]]],k:[80,48],head:.25,arm:.25,tor:null,mv:.9},
- {p:[[[.5,-.15,-.8],[.18,-.2,1]],[[.5,-.15,-.8],[.18,-.2,1]]],k:[90,55],head:.12,arm:.2,tor:null,mv:1.05,lean:.18},
- {p:[[[.15,.12,-1],[.55,-.85,.08]],[[.3,-.05,-.85],[.1,-.5,1]]],k:[80,48],head:.4,arm:.3,tor:.35,mv:1.05,ctr:1},
- {p:[[[1,-.05,-.12],[1,-.12,.18]],[[.3,-.03,-.85],[.12,-.42,1]]],k:[95,60],head:.3,arm:.3,tor:null,mv:.9,push:1},
+const GSD=[/* main au menton un peu en avant du visage : collée à la tête, la physique la repoussait et la garde tremblait */
+ {p:[[[.65,-.05,-.72],[.35,-.22,1]],[[.65,-.05,-.72],[.35,-.22,1]]],k:[80,48],head:.25,arm:.25,tor:null,mv:.9},
+ {p:[[[.68,-.14,-.7],[.3,-.16,1]],[[.68,-.14,-.7],[.3,-.16,1]]],k:[90,55],head:.12,arm:.2,tor:null,mv:1.05,lean:.18},
+ {p:[[[.15,.12,-1],[.55,-.85,.08]],[[.65,-.05,-.72],[.35,-.22,1]]],k:[80,48],head:.4,arm:.3,tor:.35,mv:1.05,ctr:1},
+ {p:[[[1,-.05,-.12],[1,-.12,.18]],[[.65,-.05,-.72],[.35,-.22,1]]],k:[95,60],head:.3,arm:.3,tor:null,mv:.9,push:1},
  {p:[[[.6,.1,-.5],[.35,-1.3,.5]],[[.6,.1,-.5],[.35,-1.3,.5]]],k:[90,60],head:.15,arm:.15,tor:.3,mv:.65},
  {p:[[[.1,.08,-1],[.75,-.15,-.05]],[[.08,.08,-1],[.7,-.1,-.2]]],k:[60,35],head:.6,arm:.45,tor:null,mv:1.6}];
 const gsPick=v=>v>=0&&v<GSD.length?v:Math.random()*GSD.length|0;

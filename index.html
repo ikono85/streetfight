@@ -82,6 +82,12 @@ body.inmenu #clk{display:none}
 .item img{width:84px;height:84px;border-radius:4px;background:#3a2e40;border:2px solid #000;object-fit:cover}
 .psec{font:15px Bungee,sans-serif;font-weight:400;color:#ffd36b;margin:14px 0 2px;letter-spacing:.02em}
 .glist{display:grid;gap:9px}
+.sklist{display:flex;flex-wrap:wrap;gap:9px;margin-top:8px}
+.skc{width:40px;height:40px;border-radius:50%;border:3px solid #000;box-shadow:0 3px 0 #000;cursor:pointer;padding:0;transition:transform 120ms var(--ease-out)}
+.skc:hover{transform:translateY(-2px)}.skc:active{transform:translateY(1px);box-shadow:0 1px 0 #000}
+.skc:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.skc.on{border-color:#7fd4a0;box-shadow:0 0 0 3px #7fd4a0,0 3px 0 #000}
+.skc.def{width:auto;border-radius:20px;padding:0 12px;font:12px Bungee,sans-serif;color:#140f16}
 .gcard{display:grid;grid-template-columns:1fr auto;gap:4px 12px;text-align:left;padding:10px 12px;border:3px solid #000;border-radius:15px;background:#2a2030;box-shadow:0 4px 0 #000;color:#fff6e8;cursor:pointer;font:inherit;transition:transform 120ms var(--ease-out),background 120ms}
 .gcard:hover{background:#342840}.gcard:active{transform:translateY(2px);box-shadow:0 2px 0 #000}
 .gcard:focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -354,6 +360,8 @@ body.inmenu #netlbl{display:none}
  </section>
  <section data-p="perso"><h2>Combattants</h2>
   <div class="shophead"><span class="note" id="persoWhoTxt">Personnalise ton combattant</span><div class="seg" id="persoWho"><button data-f="0">Kévin</button><button data-f="1">Dédé</button></div></div>
+  <h3 class="psec">Peau</h3>
+  <div id="persoSkin" class="sklist" role="group" aria-label="Couleur de peau"></div>
   <h3 class="psec">Garde</h3>
   <p class="note">Ce que fait ton perso quand tu maintiens Garde. Il te la montre sur l'estrade.</p>
   <div id="persoGuard" class="glist"></div>
@@ -739,6 +747,10 @@ const eyeM=new THREE.MeshBasicMaterial({color:0x111111});
 /* styles de garde : pour chaque bras (gauche = bras avant, droit = bras arrière), direction épaule->coude puis coude->main,
    en (avant, vers l'extérieur, haut). Effets : part des dégâts encaissés quand le coup est bloqué (tête, bras, ventre ; null = pas bloqué),
    vitesse de déplacement en garde, et bonus propre au style */
+/* couleurs de peau (de la plus claire à la plus foncée) ; -1 = celle d'origine du perso */
+const SKINS=[0xf6dcc8,0xefc8a8,0xe3b089,0xd4a074,0xc08a5c,0xa8714a,0x8c5a38,0x6e4329,0x55321f,0x3c2416];
+function skinOf(id){let v=-1;try{v=NETG?(id===1?S.sk1:NET&&NET.skH!=null?NET.skH:-1):NETH&&id===1&&NET&&NET.sk2!=null?NET.sk2:S[id?'sk2':'sk1']}catch(e){}return v}
+function skinApply(F){if(!F||!F.skinM)return;const v=skinOf(F.id);F.skinM.color.set(v>=0&&v<SKINS.length?SKINS[v]:F.skin0)}
 const GSN=['Garde haute','Peek-a-boo','Philly shell','Garde longue','Garde croisée','Mains basses'];
 const GSD=[/* main au menton un peu en avant du visage : collée à la tête, la physique la repoussait et la garde tremblait */
  {p:[[[.65,-.05,-.72],[.35,-.22,1]],[[.65,-.05,-.72],[.35,-.22,1]]],k:[80,48],head:.25,arm:.25,tor:null,mv:.9},
@@ -782,6 +794,7 @@ class Fighter{
    for(const s of[-1,1])torso.add(M(new THREE.BoxGeometry(.02,.012,.01),stripe,s*.08,.17,.132))}
   mk('tor',new CANNON.Box(V(.2,.22,.12)),14,0,1.33,0,torso);
   /* tête : crâne ovale, mâchoire, nez, oreilles, yeux, sourcils, bouche, cheveux (ou crâne rasé + barbe) */
+  this.skinM=skin;this.skin0=col.skin;/* couleur de peau réglable dans l'écran Combattants */
   const head=new THREE.Group();const sk=M(new THREE.SphereGeometry(.125,28,20),skin);sk.scale.set(.93,1.07,1);head.add(sk);
   A(head,M(new THREE.SphereGeometry(.098,20,14),skin,0,-.05,.022)).scale.set(1,.82,1);
   const nose=M(new THREE.ConeGeometry(.02,.05,10),skin,0,-.012,.13);nose.rotation.x=Math.PI/2.3;head.add(nose);
@@ -1223,7 +1236,7 @@ function whoosh(){tone(520,180,.12,.05,'triangle')}
 /* ---------- partie ---------- */
 const COLS=[{top:0xc8342b,trim:0xf2efe8,bot:0x3a5a8c,skin:0xe3b089,hair:0x2a1a10,shoe:0xf4f4f2,accent:0xffffff,style:0},{top:0x2f7d4a,trim:0xf2efe8,bot:0x232327,skin:0xa8714a,hair:0x121212,shoe:0x1a1a1e,accent:0xf2f2f2,style:1}];
 let paused=false,fin=null,fighters=[],state='start',round=1,wins=[0,0],endT=0,lvl=1,shake=0,slow=0;
-const spawn=()=>{fin=null;TD=null;try{polReset()}catch(e){}try{jjReset()}catch(e){}for(const f of fighters)f.destroy();clearBlood();if(typeof mode!=='undefined'&&mode==='train')setTimeout(()=>$('rnd').textContent='Entraînement');fighters=[new Fighter(0,-1.6,COLS[0]),new Fighter(1,1.6,COLS[1])];fighters[0].opp=fighters[1];fighters[1].opp=fighters[0];{let g1=0,g2=6;try{g1=S.g1;g2=NETH&&NET&&NET.g2!=null?NET.g2:S.g2}catch(e){}fighters[0].gs=gsPick(g1);fighters[1].gs=gsPick(g2)}for(const f of fighters){f.yawT=f.yaw;shadowDiet(Object.values(f.mesh),.035)}$('rnd').textContent='Manche '+round;drawWins();try{cosApplyAll()}catch(e){}};
+const spawn=()=>{fin=null;TD=null;try{polReset()}catch(e){}try{jjReset()}catch(e){}for(const f of fighters)f.destroy();clearBlood();if(typeof mode!=='undefined'&&mode==='train')setTimeout(()=>$('rnd').textContent='Entraînement');fighters=[new Fighter(0,-1.6,COLS[0]),new Fighter(1,1.6,COLS[1])];fighters[0].opp=fighters[1];fighters[1].opp=fighters[0];{let g1=0,g2=6;try{g1=S.g1;g2=NETH&&NET&&NET.g2!=null?NET.g2:S.g2}catch(e){}fighters[0].gs=gsPick(g1);fighters[1].gs=gsPick(g2)}for(const f of fighters)skinApply(f);for(const f of fighters){f.yawT=f.yaw;shadowDiet(Object.values(f.mesh),.035)}$('rnd').textContent='Manche '+round;drawWins();try{cosApplyAll()}catch(e){}};
 const drawWins=()=>{$('w0').textContent='●'.repeat(wins[0]);$('w1').textContent='●'.repeat(wins[1]);for(let i=0;i<2;i++)for(let k=0;k<2;k++){const e=$('p'+i+k);if(e)e.classList.toggle('on',wins[i]>k)}};
 let bTimer=0;const banner=(t,s,ms)=>{if(NETH)netEv({t:'b',a:[t,s||'',ms||0]});$('bt').textContent=t;$('bs').textContent=s||'';const bn=$('banner');bn.classList.remove('on');void bn.offsetWidth;bn.classList.add('on');clearTimeout(bTimer);if(ms)bTimer=setTimeout(()=>$('banner').classList.remove('on'),ms)};
 let mode='fight',combo=0,lastHitT=-9,clock=0;
@@ -2050,10 +2063,15 @@ function buildPerso(){persoSmall();const f=SHOPF??0,k=gsKey(f),cur=S[k];
   if(d)b.innerHTML='<b>'+GSN[i]+'</b><span class="tagon">'+(on?'✓ Choisie':'')+'</span><p>'+GSDESC[i]+'</p><span class="gbars">'+bar('Tête',1-d.head)+bar('Ventre',d.tor==null?0:1-d.tor)+bar('Vitesse',d.mv/1.6)+'</span>';
   else b.innerHTML='<b>Au hasard</b><span class="tagon">'+(on?'✓ Choisie':'')+'</span><p>Dédé change de garde à chaque manche.</p>';
   b.onclick=()=>{blip();S[k]=i;saveS();applyS();fighters[f].gs=gsPick(i);buildPerso()};
-  L.appendChild(b);if(foc===String(i))b.focus()}}
+  L.appendChild(b);if(foc===String(i))b.focus()}
+ const K=$('persoSkin'),kk=f?'sk2':'sk1',cs=S[kk]??-1,fs=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.sk;K.innerHTML='';
+ const hex=c=>'#'+c.toString(16).padStart(6,'0'),F0=fighters[f];
+ for(let i=-1;i<SKINS.length;i++){const b=document.createElement('button');b.className='skc'+(i<0?' def':'')+(cs===i?' on':'');b.dataset.sk=i;b.setAttribute('aria-pressed',cs===i);
+  b.style.background=hex(i<0?(F0?F0.skin0:0xe3b089):SKINS[i]);if(i<0)b.textContent="D'origine";b.setAttribute('aria-label',i<0?"Peau d'origine":'Teinte '+(i+1)+' sur '+SKINS.length);b.title=i<0?"D'origine":'Teinte '+(i+1);
+  b.onclick=()=>{blip();S[kk]=i;saveS();skinApply(fighters[f]);buildPerso()};K.appendChild(b);if(fs===String(i))b.focus()}}
 /* ---------- menu principal, pause, options (réglages gardés d'une partie à l'autre) ---------- */
 const Q0=matchMedia('(pointer:coarse)').matches?1:2;
-const S=Object.assign({time:90,diff:1,rounds:2,music:1,vol:35,rain:1,blood:1,fin:1,jojo:1,jojoStock:0,q:-1,qa:Q0,fps:0,p1d:0,p2d:1,mocap:1,g1:0,g2:6},(()=>{try{return JSON.parse(localStorage.getItem('bdr-settings')||'{}')}catch(e){return{}}})());
+const S=Object.assign({time:90,diff:1,rounds:2,music:1,vol:35,rain:1,blood:1,fin:1,jojo:1,jojoStock:0,q:-1,qa:Q0,fps:0,p1d:0,p2d:1,mocap:1,g1:0,g2:6,sk1:-1,sk2:-1},(()=>{try{return JSON.parse(localStorage.getItem('bdr-settings')||'{}')}catch(e){return{}}})());
 const QN=['Bas','Moyen','Haut'];let QL=-1;
 const qLvl=()=>S.q>=0?S.q:clamp(S.qa|0,0,2);
 function qApply(){const q=qLvl(),e=$('qAuto');if(e)e.textContent=S.q<0?'· '+QN[q]:'';QL=q;if(TESTM)return;
@@ -2075,7 +2093,7 @@ function fpsTick(now){FP.n++;if(!FP.t0)FP.t0=now;
  if(S.q>=0||TESTM||!play||d>250){FP.an=0;FP.at=0;return}
  FP.an++;FP.at+=d;if(FP.at>=4000){const f=FP.an*1000/FP.at;FP.an=0;FP.at=0;if(f<45&&S.qa>0){S.qa--;saveS();qApply()}}}
 const saveS=()=>{try{localStorage.setItem('bdr-settings',JSON.stringify(S))}catch(e){}};
-function applyS(){if(typeof JJ!=='undefined'&&JJ.grp)JJ.grp.visible=!!S.jojo;music=!!S.music;rain=!!S.rain&&MP.rain!==false;qApply();try{duoRefresh()}catch(e){}document.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',String(S[g.dataset.k])===b.dataset.v)));$('vol').value=S.vol;persoSmall()}
+function applyS(){if(typeof JJ!=='undefined'&&JJ.grp)JJ.grp.visible=!!S.jojo;music=!!S.music;rain=!!S.rain&&MP.rain!==false;qApply();try{duoRefresh()}catch(e){}document.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',String(S[g.dataset.k])===b.dataset.v)));$('vol').value=S.vol;persoSmall();try{for(const f of fighters)skinApply(f)}catch(e){}}
 const tick=()=>tone(1100,800,.025,.035,'square'),blip=()=>tone(420,880,.09,.07,'triangle');
 let panelFrom=null;
 const showPanel=n=>{panelFrom=document.activeElement;const set=TABS.includes(n);$('sethead').hidden=!set;$('panel').querySelector('.card').classList.toggle('set',set);$('panel').classList.toggle('see',n==='maps');$('panel').classList.toggle('shopv',n==='shop'||n==='perso');if(n==='shop'){SHOPF=SHOPF??0;buildShop()}if(n==='perso'){SHOPF=SHOPF??0;PERSO=true;buildPerso();stuOn(fighters[SHOPF])}else stuOff();if(n==='maps')buildMaps();$('panel').hidden=false;if(set)setTab(n);else document.querySelectorAll('.card section').forEach(x=>x.classList.toggle('on',x.dataset.p===n));setTimeout(()=>{const c=n==='online'&&($('onlRoom').hidden?$('onlHost'):$('onlGo').disabled?$('onlLeave'):$('onlGo'))||n==='maps'&&document.querySelector('.mapc.on')||n==='duo'&&!$('duoGo').disabled&&$('duoGo')||n==='perso'&&document.querySelector('.gcard.on')||set&&document.querySelector('#tabs button.on');(c||$('back')).focus()},0)};
@@ -2218,13 +2236,13 @@ async function netJoin(code){code=(code||'').toUpperCase().replace(/[^A-Z0-9]/g,
  const peer=new P(pjOpts());NET={role:'guest',peer,code,live:false};onlView();$('onlK').textContent='Partie';$('onlShow').textContent=code;$('onlShare').hidden=true;$('onlGo').disabled=true;onlMsg('Connexion à la partie…');
  peer.on('error',netPeerErr);
  peer.on('open',()=>{const ev=peer.connect('bdr-'+code,{label:'ev',reliable:true,serialization:'json'}),st=peer.connect('bdr-'+code,{label:'st',reliable:false,serialization:'raw'});NET.ev=ev;NET.st=st;
-  ev.on('open',()=>{onlMsg('Connecté ! Ton ami va lancer le combat.');netEv({t:'g',v:S.g1|0});netPing();tone(660,990,.1,.12,'triangle')});ev.on('data',netRecv);ev.on('close',netLost);ev.on('error',netLost);
+  ev.on('open',()=>{onlMsg('Connecté ! Ton ami va lancer le combat.');netEv({t:'g',v:S.g1|0,sk:S.sk1|0});netPing();tone(660,990,.1,.12,'triangle')});ev.on('data',netRecv);ev.on('close',netLost);ev.on('error',netLost);
   st.on('data',netSnapIn)})}
 /* messages fiables (JSON) dans les deux sens */
 function netRecv(m){if(!NET||!m)return;
  if(m.t==='p'){netEv({t:'P',s:m.s});return}if(m.t==='P'){const r=performance.now()-m.s;NET.rtt=NET.rtt==null?r:NET.rtt*.7+r*.3;netLabel();return}
  if(m.t==='full'){onlMsg('Cette partie est déjà complète.',true);return}
- if(NETH){if(m.t==='g'){NET.g2=m.v|0;return}if(m.t==='i'){NET.inB=m.b|0;NET.ax=[+m.x||0,+m.y||0]}else if(m.t==='a'&&NETA.has(m.a)&&(state==='fight'||state==='police'))doAct(m.a,1);return}
+ if(NETH){if(m.t==='g'){NET.g2=m.v|0;NET.sk2=m.sk==null?-1:m.sk|0;if(fighters[1])skinApply(fighters[1]);return}if(m.t==='i'){NET.inB=m.b|0;NET.ax=[+m.x||0,+m.y||0]}else if(m.t==='a'&&NETA.has(m.a)&&(state==='fight'||state==='police'))doAct(m.a,1);return}
  /* invité */
  if(m.t==='start')netGuestStart(m);
  else if(!NETG)return;
@@ -2261,12 +2279,12 @@ function netGuest(dt){const N=NET;if(!N)return;
  const L=netBodies(),n=Math.min(L.length,b[7]|0,a[7]|0);
  for(let i=0;i<n;i++){const o=NETH0+i*7,B=L[i];B.position.set(a[o]+(b[o]-a[o])*k,a[o+1]+(b[o+1]-a[o+1])*k,a[o+2]+(b[o+2]-a[o+2])*k);
   NQ1.set(a[o+3],a[o+4],a[o+5],a[o+6]);NQ2.set(b[o+3],b[o+4],b[o+5],b[o+6]);NQ1.slerp(NQ2,k);B.quaternion.set(NQ1.x,NQ1.y,NQ1.z,NQ1.w)}}
-function netGuestStart(m){if(!NET)return;NET.live=true;NET.saved=NET.saved||{jojo:S.jojo,rounds:S.rounds,time:S.time};S.jojo=0;S.rounds=+m.rounds||2;S.time=+m.time||0;
+function netGuestStart(m){if(!NET)return;NET.live=true;NET.skH=m.sk==null?-1:m.sk|0;NET.saved=NET.saved||{jojo:S.jojo,rounds:S.rounds,time:S.time};S.jojo=0;S.rounds=+m.rounds||2;S.time=+m.time||0;
  if(m.map&&MAPS[m.map]&&m.map!==S.map)applyMap(m.map);applyS();NETG=true;DUO=false;PL=['k','k'];SPLT=null;mode='fight';initA();
  $('panel').hidden=true;$('start').hidden=true;document.body.classList.remove('inmenu');hideOver();tutEnd();
  wins=[0,0];round=1;drawWins();spawn();state='fight';NET.snaps=[];NET.rt=null;refreshLabels();netLabel();banner('Baston !','Tu joues Dédé',1400)}
 function netHostStart(){if(!NET||NETH||!NET.ev||!NET.ev.open)return;NET.live=true;NET.saved={jojo:S.jojo};S.jojo=0;applyS();
- netEv({t:'start',map:S.map,rounds:S.rounds,time:S.time});hidePanel();start('net');netLabel();banner('Baston !','Tu joues Kévin · ton ami joue Dédé',1400)}
+ netEv({t:'start',map:S.map,rounds:S.rounds,time:S.time,sk:S.sk1|0});hidePanel();start('net');netLabel();banner('Baston !','Tu joues Kévin · ton ami joue Dédé',1400)}
 $('onlHost').addEventListener('click',()=>{blip();netHost()});
 $('onlJoin').addEventListener('click',()=>{blip();netJoin($('onlCode').value)});
 $('onlCode').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();netJoin($('onlCode').value)}else if(e.key==='Escape'){$('onlCode').blur();press('Escape')}});

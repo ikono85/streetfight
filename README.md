@@ -101,7 +101,7 @@ Certains claviers ne prennent que 3 ou 4 touches à la fois ; si une touche ne r
 
 ## Menus
 
-- **Menu principal** : Jouer · Shop · Réglages.
+- **Menu principal** : Jouer · Combattants · Shop · Réglages.
 - **Jouer** (sous-menu) : Combat · 2 joueurs · Entraînement · Tutoriel · Map · ← Retour.
 - **Réglages** : un panneau à onglets — Partie · Image & son · Commandes · Crédits (← → sur les onglets, ou LB / RB à la manette).
 - **Pause** : Reprendre · Recommencer · Réglages · Menu principal.
@@ -144,7 +144,7 @@ Le Hell Slammer peut être évité : tant que la victime n'est pas retournée (e
 
 ## Styles de garde
 
-Réglages → Partie → **Garde de Kévin** et **Garde de Dédé** (Dédé peut aussi être « Au hasard », changé à chaque manche). En ligne, l'invité joue Dédé avec sa propre « Garde de Kévin ».
+Menu principal → **Combattants** : choisis Kévin ou Dédé, puis sa garde (description, barres Tête / Ventre / Vitesse) ; le perso te la montre derrière le menu. Cet écran accueillera d'autres réglages plus tard. Les mêmes choix existent aussi dans Réglages → Partie → **Garde de Kévin** et **Garde de Dédé** (Dédé peut aussi être « Au hasard », changé à chaque manche). En ligne, l'invité joue Dédé avec sa propre « Garde de Kévin ».
 
 | Style | Pose | Effet quand un coup est bloqué | Déplacement en garde |
 |---|---|---|---|

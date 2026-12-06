@@ -11,4 +11,4 @@
 
 Tests en plus dans `tests/extra/` (Playwright, jeu servi depuis la copie préparée par `tests/quick.py`) :
 coups au mannequin (`moves2.py`), coups spéciaux (`special.py`), retournement du Hell Slammer (`hsflip.py`),
-2 joueurs avec fausses manettes (`duo.py`), en ligne avec serveur PeerJS local (`online.py`), menus (`nav.py`), postures et réactions (`capture2.py`).
+2 joueurs avec fausses manettes (`duo.py`), en ligne avec serveur PeerJS local (`online.py`), menus (`nav.py`), postures et réactions (`capture2.py`), écran Combattants (`perso.py`).

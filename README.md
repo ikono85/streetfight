@@ -139,3 +139,32 @@ Enchaînement : **direct puis crochet droit** (dans la seconde) = crochet balanc
 Le Martelo et le Hell Slammer sont joués en « marionnette » (comme le takedown) : tout le corps suit la capture, même tête en bas.
 
 Réglages → Partie → **Coups** : « Capture » (par défaut) ou « Classiques » pour revenir aux anciens coups. L'IA utilise aussi les nouveaux coups.
+
+Le Hell Slammer peut être évité : tant que la victime n'est pas retournée (environ 2 s), elle martèle **Takedown** (ou Saut, ou un coup) pour se dégager. La jauge s'affiche à l'écran ; si elle se remplit, l'attaquant est repoussé et sonné. L'IA se dégage parfois, plus souvent dans les manches difficiles.
+
+## Styles de garde
+
+Réglages → Partie → **Garde de Kévin** et **Garde de Dédé** (Dédé peut aussi être « Au hasard », changé à chaque manche). En ligne, l'invité joue Dédé avec sa propre « Garde de Kévin ».
+
+| Style | Pose | Effet quand un coup est bloqué | Déplacement en garde |
+|---|---|---|---|
+| Haute | poings au visage, coudes rentrés | 25 % des dégâts (tête et bras) | normal |
+| Peek-a-boo | poings serrés devant le visage, buste penché | 12 % à la tête | un peu plus rapide |
+| Philly shell | bras avant bas sur le ventre, main arrière au menton | 40 % tête, 35 % ventre (bloque aussi le ventre) ; le coup suivant est un contre (+30 %) | un peu plus rapide |
+| Longue | bras avant tendu | 30 % ; l'attaquant est repoussé | normal |
+| Croisée | avant-bras croisés devant soi | 15 % tête et bras, 30 % ventre | lent |
+| Mains basses | mains à la ceinture | 60 % tête, bloque peu | très rapide |
+
+## Postures et réactions en capture
+
+Tes animations de `nouvelle anim`, converties par `tools/anim/build3.py` (constante `CAP`, version allégée aussi rangée dans `streetfight fame\02_Animations\Reactions\optimise_jeu`) :
+
+- **Fighting Idle** : garde au repos (immobile, hors garde), en boucle.
+- **Falling Down** : quand un combattant est trop sonné, il part en arrière, puis se relève.
+- **Getting Up** : relevé depuis le dos, après une chute, un takedown ou un Hell Slammer (environ 1,2 s). Temps au sol raccourcis (chute ≈ 1 s, après takedown 0,5 à 0,65 s).
+- **ko a la tete 1 et 2**, **ko ventre** : K.O. joués en capture (tête ou ventre selon le coup final), puis le corps se relâche en ragdoll. À l'entraînement : touches 8 (tête) et 9 (ventre).
+- **defense jambe** : en garde, quand un coup de pied bas ou au corps arrive, la jambe avant recule ; le coup ne fait presque rien.
+
+Jojo est mieux équilibré : salves de 2 à 4 bouteilles puis 3 à 5 s de pause, dégâts réduits (une bouteille au ventre fait vaciller, à la tête elle peut faire tomber), et il vise plutôt celui qui mène.
+
+Tests : `python3 tests/extra/capture2.py` (chute + relevé, K.O., esquive de jambe, Hell Slammer évité, styles de garde, Jojo).

@@ -1,4 +1,4 @@
-import json,sys,numpy as np;sys.path.insert(0,'/home/claude/anim');from conv import *
+import json,sys,numpy as np;sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__)));from conv import *
 J=lambda n:json.load(open('tools/anim/raw/'+n+'.json'))
 lib=json.load(open('lib.json'))
 # 1) coups « simples » (contrôle par équilibre)

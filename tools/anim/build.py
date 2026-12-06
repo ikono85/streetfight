@@ -1,4 +1,4 @@
-import json,sys;sys.path.insert(0,'/home/claude/anim');from conv import *
+import json,sys;sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__)));from conv import *
 J=lambda n:json.load(open('tools/anim/raw/'+n+'.json'))
 # nom dans le jeu : (fichier, effecteur, base, miroir, durée voulue en jeu)
 LIB={

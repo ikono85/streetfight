@@ -168,3 +168,17 @@ Tes animations de `nouvelle anim`, converties par `tools/anim/build3.py` (consta
 Jojo est mieux équilibré : salves de 2 à 4 bouteilles puis 3 à 5 s de pause, dégâts réduits (une bouteille au ventre fait vaciller, à la tête elle peut faire tomber), et il vise plutôt celui qui mène.
 
 Tests : `python3 tests/extra/capture2.py` (chute + relevé, K.O., esquive de jambe, Hell Slammer évité, styles de garde, Jojo).
+
+## Apparence des persos
+
+Kévin et Dédé restent faits de formes simples (la physique et les coups ne changent pas), mais beaucoup plus travaillées (`makeLook` dans `index.html`) :
+
+- **Visage** : crâne sculpté (pommettes, arcades, orbites, menton, mâchoire), ombres douces peintes dans le creux des yeux et sous le menton, joues un peu rosées ; nez avec arête, bout et narines ; lèvres galbées qui suivent la couleur de peau ; vraies oreilles (bord roulé, lobe).
+- **Yeux vivants** : iris et pupille, paupières avec cils, petit reflet de lumière ; ils **clignent**, **suivent l'adversaire** (ou la caméra dans l'écran Combattants) et se **ferment au K.O.**
+- **Cheveux** : Kévin a une coupe courte en couches de « fourrure » (comme dans les jeux récents), affichées seulement de près ; Dédé a le crâne rasé et une barbe courte (poils ras).
+- **Mains** : vrais poings fermés (doigts repliés, articulations, pouce).
+- **Corps et vêtements** : buste galbé, épaules tombantes, sweat avec capuche posée sur les épaules et cordons, bas côtelé ; veste de survêtement avec col montant et fermeture éclair, bandes qui suivent les manches ; jean avec poches arrière et plis à la cheville ; baskets galbées (bout arrondi, col rembourré, languette, lacets).
+- Les bleus et le sang se posent sur la vraie surface du visage ; la casquette du shop cache le volume des cheveux.
+- Moins d'appels de dessin qu'avant (les morceaux sont fusionnés par matière), formes lourdes calculées une seule fois et partagées.
+
+Sauvegarde de l'ancienne version : branche `sauvegarde-avant-persos`. Tests : `tests/extra/look.py` (yeux, K.O., bleus, peau, casquette) et `tests/extra/portrait.py` (images de contrôle).

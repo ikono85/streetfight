@@ -294,7 +294,7 @@ body.inmenu #netlbl{display:none}
   <p class="tag" id="mapTag">Rue des Lilas · minuit · pas d’arbitre</p>
   <nav class="nav" id="navMain" aria-label="Menu principal">
    <button data-act="play"><b>Jouer</b><small id="playSmall">Combat, 2 joueurs, entraînement, tutoriel</small></button>
-   <button data-act="perso"><b>Combattants</b><small id="persoSmall">Garde et style de tes persos</small></button>
+   <button data-act="perso"><b>Combattants</b><small id="persoSmall">Garde et style de tes persos, en studio</small></button>
    <button data-act="shop"><b>Shop</b><small id="shopSmall">Cosmétiques pour tes persos</small></button>
    <button data-act="settings"><b>Réglages</b><small>Partie, image et son, commandes</small></button>
   </nav>
@@ -355,7 +355,7 @@ body.inmenu #netlbl{display:none}
  <section data-p="perso"><h2>Combattants</h2>
   <div class="shophead"><span class="note" id="persoWhoTxt">Personnalise ton combattant</span><div class="seg" id="persoWho"><button data-f="0">Kévin</button><button data-f="1">Dédé</button></div></div>
   <h3 class="psec">Garde</h3>
-  <p class="note">Ce que fait ton perso quand tu maintiens Garde. Il te la montre derrière ce menu.</p>
+  <p class="note">Ce que fait ton perso quand tu maintiens Garde. Il te la montre sur l'estrade.</p>
   <div id="persoGuard" class="glist"></div>
   <h3 class="psec">Bientôt</h3>
   <p class="note">D'autres réglages arriveront ici : coups préférés, démarche, provocation…</p>
@@ -1513,7 +1513,7 @@ for(const[x,z,c,wd,ln,y0]of[[-6.5,-3.5,0xffa24a,.7,6,0],[6.5,-3.5,0xffa24a,.7,6,
  m.rotation.x=-Math.PI/2;m.position.set(x,y0+.009,z+ln/2-.2);scene.add(m);refls.push(m)}
 MAPS.rue.objs.push(...refls);
 const PUDS=[[-2.6,-1.6,1.6],[3,2.3,1.2],[-6.2,1.1,1.4],[7.5,-1,1]];
-function updWeather(dt){wet+=((rain?1:0)-wet)*Math.min(1,dt*.15);rainL.visible=rain;rainL.material.opacity=.32*Math.min(1,wet*1.5);
+function updWeather(dt){wet+=((rain?1:0)-wet)*Math.min(1,dt*.15);rainL.visible=rain&&!STU.on;rainL.material.opacity=.32*Math.min(1,wet*1.5);
  ground.material.roughness=1-.6*wet;ground.material.metalness=.32*wet;for(const m of[slabM,slabM2,concM]){m.roughness=1-.6*wet;m.metalness=.22*wet}pudM.opacity=.6+.4*wet;
  for(const m of refls)m.material.opacity=.32*wet*(m.material.color.r>.9&&m.material.color.g<.4&&m.position.z<-3?pink.intensity/10:1);
  scene.fog.near=MP.fog[1]-5*wet;scene.fog.far=MP.fog[2]-16*wet;
@@ -1535,7 +1535,7 @@ function loop(now){
  requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;fpsTick(now);pollPad();if(paused){R.render(scene,cam);return}
  const[A,B]=fighters;
  if(NETG)netGuest(dt);else{
- ctrl(A,0);if(DUO)ctrl(B,1);else ai(B,A,dt);shStep(dt);if(PERSO&&state==='start'&&SHOPF!=null){const F=fighters[SHOPF];if(F&&!F.att&&!F.ko)F.guarding=true}/* écran Combattants : le perso montre sa garde */
+ ctrl(A,0);if(DUO)ctrl(B,1);else ai(B,A,dt);shStep(dt);if(PERSO&&state==='start'&&SHOPF!=null){const F=fighters[SHOPF];if(F&&!F.att&&!F.ko)F.guarding=true}stuFrame();/* écran Combattants : le perso montre sa garde */
  for(const[f,o]of[[A,B],[B,A]]){if(f.bal>0)f.yawT=Math.atan2(o.p.pel.position.x-f.p.pel.position.x,o.p.pel.position.z-f.p.pel.position.z)}
  updFin(dt);
  slow=Math.max(0,slow-dt);world.step(DT,slow>0?dt*.25:dt,8);
@@ -1568,7 +1568,8 @@ function loop(now){
  updBlood(dt);updDecor(dt);updMaps(dt);jjFrame(dt);bbFrame(dt);polFrame(dt);updWeather(dt);
  for(let i=fxs.length-1;i>=0;i--){const x=fxs[i];x.t+=dt;const k=x.t/x.life;if(x.v){x.m.position.addScaledVector(x.v,dt);x.v.y-=14*dt}else x.m.scale.setScalar(1+k*x.grow);x.m.material.opacity=Math.max(0,1-k);if(k>=1){scene.remove(x.m);x.m.material.dispose();fxs.splice(i,1)}}
  const a=A.p.pel.position,b=B.p.pel.position,mx=(a.x+b.x)/2,mz=(a.z+b.z)/2,sep=Math.hypot(a.x-b.x,a.z-b.z),far=cam.aspect<1?1.7:1;
- if(state==='start'&&SHOPF!=null&&fighters[SHOPF]){const h=fighters[SHOPF].p.head.position,T=now/1000*.45;cam.position.set(h.x+Math.sin(T)*1.7,h.y+.12,h.z+Math.cos(T)*1.7);cam.lookAt(h.x,h.y-.28,h.z);cam.translateX(-.55)}
+ if(state==='start'&&SHOPF!=null&&fighters[SHOPF]&&STU.on){const F=fighters[SHOPF],p=F.p.pel.position,a=F.yaw+Math.sin(now/1000*.45)*.85;cam.position.set(p.x+Math.sin(a)*3.1,p.y+.55,p.z+Math.cos(a)*3.1);/* on tourne doucement devant lui, sans passer dans son dos */cam.lookAt(p.x,p.y+.05,p.z);cam.translateX(-.9)}/* studio : le perso en entier */
+ else if(state==='start'&&SHOPF!=null&&fighters[SHOPF]){const h=fighters[SHOPF].p.head.position,T=now/1000*.45;cam.position.set(h.x+Math.sin(T)*1.7,h.y+.12,h.z+Math.cos(T)*1.7);cam.lookAt(h.x,h.y-.28,h.z);cam.translateX(-.55)}
   else if(state==='start'){const T=now/1000*.11;cam.position.set(mx+1.2+Math.sin(T)*4.6,2.3+Math.sin(T*.7)*.35,mz+4.4+Math.cos(T)*1.4);cam.lookAt(mx-1.3,1.15,mz-.4)}else{
  const tx=mx,ty=Math.min(2.1+sep*.25,MP.camMax||99),tz=mz*.5+(4.6+sep*.85)*far;cam.position.x+=(tx-cam.position.x)*Math.min(1,dt*3);cam.position.y+=(ty-cam.position.y)*Math.min(1,dt*3);cam.position.z+=(tz-cam.position.z)*Math.min(1,dt*3);
  shake=Math.max(0,shake-dt*1.6);cam.lookAt(mx+(Math.random()-.5)*shake,.95+(Math.random()-.5)*shake,mz)}
@@ -2016,11 +2017,31 @@ const cha=()=>{if(!AC)return;tone(880,880,.08,.12,'square');setTimeout(()=>tone(
 shopSmall();cosApplyAll();
 /* ---------- écran Combattants : garde (et plus tard d'autres réglages) ---------- */
 let PERSO=false;
+/* studio de personnalisation : on cache la map et l'autre perso, le combattant choisi pose seul sur une estrade éclairée */
+const STU={on:false,grp:null,saved:null,keep:null,bg:null,fog:null,y:0};
+function stuBuild(){const g=new THREE.Group();
+ const cv=document.createElement('canvas');cv.width=4;cv.height=256;const cx=cv.getContext('2d'),gr=cx.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#07050a');gr.addColorStop(.55,'#241630');gr.addColorStop(.8,'#3a2238');gr.addColorStop(1,'#120c16');cx.fillStyle=gr;cx.fillRect(0,0,4,256);
+ const bt=new THREE.CanvasTexture(cv);bt.colorSpace=THREE.SRGBColorSpace;
+ const back=new THREE.Mesh(new THREE.CylinderGeometry(7,7,9,48,1,true),new THREE.MeshBasicMaterial({map:bt,side:THREE.BackSide,fog:false,depthWrite:false}));back.position.y=3.6;back.renderOrder=-1;g.add(back);
+ const fl=new THREE.Mesh(new THREE.CircleGeometry(7,64),new THREE.MeshStandardMaterial({color:0x1a1420,roughness:.85}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;g.add(fl);
+ const pod=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.12,.06,48),new THREE.MeshStandardMaterial({color:0x2c2232,roughness:.45,metalness:.3}));pod.position.y=-.02;pod.receiveShadow=true;g.add(pod);
+ const ring=new THREE.Mesh(new THREE.RingGeometry(1.08,1.16,64),new THREE.MeshBasicMaterial({color:0xffd36b,transparent:true,opacity:.85,fog:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.013;g.add(ring);
+ const key=new THREE.SpotLight(0xfff0dc,55,14,.55,.6,1.4);key.position.set(2.4,4.6,2.6);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.bias=-.0004;g.add(key,key.target);
+ const rim=new THREE.SpotLight(0x7aa8ff,40,12,.6,.7,1.4);rim.position.set(-2.2,3.4,-2.8);g.add(rim,rim.target);
+ const pink=new THREE.PointLight(0xff4f8b,4,6,2);pink.position.set(-2.4,1.2,1.8);g.add(pink);
+ g.add(new THREE.HemisphereLight(0x8a78a8,0x140f16,.55));g.visible=false;scene.add(g);STU.grp=g}
+function stuOn(F){if(!F||!F.mesh)return;if(STU.on)stuOff();if(!STU.grp)stuBuild();
+ STU.keep=new Set(Object.values(F.mesh));STU.keep.add(STU.grp);STU.saved=scene.children.map(o=>[o,o.visible]);
+ for(const[o]of STU.saved)if(!STU.keep.has(o))o.visible=false;
+ const p=F.p.pel.position;STU.y=p.y-.98;STU.grp.position.set(p.x,STU.y,p.z);STU.grp.visible=true;
+ STU.bg=scene.background;STU.fog=[scene.fog.near,scene.fog.far];scene.background=new THREE.Color(0x07050a);scene.fog.near=40;scene.fog.far=80;STU.on=true}
+function stuOff(){if(!STU.on)return;STU.on=false;for(const[o,v]of STU.saved)o.visible=v;STU.saved=null;STU.grp.visible=false;scene.background=STU.bg;scene.fog.near=STU.fog[0];scene.fog.far=STU.fog[1]}
+function stuFrame(){if(!STU.on)return;for(const[o]of STU.saved)if(!STU.keep.has(o))o.visible=false;for(const o of scene.children)if(o.visible&&!STU.keep.has(o)){STU.saved.push([o,true]);o.visible=false}/* objets ajoutés pendant le studio */const F=fighters[SHOPF??0];if(F){const p=F.p.pel.position;STU.grp.position.x+=(p.x-STU.grp.position.x)*.1;STU.grp.position.z+=(p.z-STU.grp.position.z)*.1}}
 const GSDESC=['Poings au visage, coudes rentrés. La garde de base, solide partout.','Poings serrés devant la figure, buste penché. Protège très bien la tête.','Bras avant bas sur le ventre, main arrière au menton. Couvre aussi le ventre ; après un blocage, ton coup suivant est un contre (+30 %).','Bras avant tendu. Celui qui tape dedans est repoussé.','Avant-bras croisés devant toi. La plus solide, mais tu avances lentement.','Mains à la ceinture. Bloque mal, mais tu bouges très vite.'];
 const gsKey=f=>f?'g2':'g1';
 function persoSmall(){const e=$('persoSmall');if(e)e.textContent='Kévin : '+GSN[S.g1|0]+' · Dédé : '+(S.g2>=GSN.length?'au hasard':GSN[S.g2])}
 function buildPerso(){persoSmall();const f=SHOPF??0,k=gsKey(f),cur=S[k];
- $('persoWho').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',+b.dataset.f===f);b.onclick=()=>{blip();SHOPF=+b.dataset.f;buildPerso();b.focus()}});
+ $('persoWho').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',+b.dataset.f===f);b.onclick=()=>{blip();SHOPF=+b.dataset.f;buildPerso();stuOn(fighters[SHOPF]);b.focus()}});
  $('persoWhoTxt').textContent=f?'Dédé la Brique':'Kévin';
  const L=$('persoGuard'),foc=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.g;L.innerHTML='';
  const bar=(t,v)=>'<span class="gbar"><small>'+t+'</small><i><u style="width:'+Math.round(Math.max(.04,Math.min(1,v))*100)+'%"></u></i></span>';
@@ -2057,8 +2078,8 @@ const saveS=()=>{try{localStorage.setItem('bdr-settings',JSON.stringify(S))}catc
 function applyS(){if(typeof JJ!=='undefined'&&JJ.grp)JJ.grp.visible=!!S.jojo;music=!!S.music;rain=!!S.rain&&MP.rain!==false;qApply();try{duoRefresh()}catch(e){}document.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',String(S[g.dataset.k])===b.dataset.v)));$('vol').value=S.vol;persoSmall()}
 const tick=()=>tone(1100,800,.025,.035,'square'),blip=()=>tone(420,880,.09,.07,'triangle');
 let panelFrom=null;
-const showPanel=n=>{panelFrom=document.activeElement;const set=TABS.includes(n);$('sethead').hidden=!set;$('panel').querySelector('.card').classList.toggle('set',set);$('panel').classList.toggle('see',n==='maps');$('panel').classList.toggle('shopv',n==='shop'||n==='perso');if(n==='shop'){SHOPF=SHOPF??0;buildShop()}if(n==='perso'){SHOPF=SHOPF??0;PERSO=true;buildPerso()}if(n==='maps')buildMaps();$('panel').hidden=false;if(set)setTab(n);else document.querySelectorAll('.card section').forEach(x=>x.classList.toggle('on',x.dataset.p===n));setTimeout(()=>{const c=n==='online'&&($('onlRoom').hidden?$('onlHost'):$('onlGo').disabled?$('onlLeave'):$('onlGo'))||n==='maps'&&document.querySelector('.mapc.on')||n==='duo'&&!$('duoGo').disabled&&$('duoGo')||n==='perso'&&document.querySelector('.gcard.on')||set&&document.querySelector('#tabs button.on');(c||$('back')).focus()},0)};
-const hidePanel=()=>{if(!$('panel').hidden&&document.querySelector('[data-p=online].on')&&NET&&!NET.live)netClose();if(cap){cap=null}SHOPF=null;PERSO=false;$('panel').classList.remove('shopv');$('panel').hidden=true;refreshLabels();if(panelFrom)panelFrom.focus()};
+const showPanel=n=>{panelFrom=document.activeElement;const set=TABS.includes(n);$('sethead').hidden=!set;$('panel').querySelector('.card').classList.toggle('set',set);$('panel').classList.toggle('see',n==='maps');$('panel').classList.toggle('shopv',n==='shop'||n==='perso');if(n==='shop'){SHOPF=SHOPF??0;buildShop()}if(n==='perso'){SHOPF=SHOPF??0;PERSO=true;buildPerso();stuOn(fighters[SHOPF])}else stuOff();if(n==='maps')buildMaps();$('panel').hidden=false;if(set)setTab(n);else document.querySelectorAll('.card section').forEach(x=>x.classList.toggle('on',x.dataset.p===n));setTimeout(()=>{const c=n==='online'&&($('onlRoom').hidden?$('onlHost'):$('onlGo').disabled?$('onlLeave'):$('onlGo'))||n==='maps'&&document.querySelector('.mapc.on')||n==='duo'&&!$('duoGo').disabled&&$('duoGo')||n==='perso'&&document.querySelector('.gcard.on')||set&&document.querySelector('#tabs button.on');(c||$('back')).focus()},0)};
+const hidePanel=()=>{if(!$('panel').hidden&&document.querySelector('[data-p=online].on')&&NET&&!NET.live)netClose();if(cap){cap=null}SHOPF=null;PERSO=false;stuOff();$('panel').classList.remove('shopv');$('panel').hidden=true;refreshLabels();if(panelFrom)panelFrom.focus()};
 function setPause(v){paused=v&&!NET;$('pause').hidden=!v;const rb=$('pause').querySelector('[data-act=restart]');if(rb)rb.hidden=!!NETG;if(v){keysOff();$('pause').querySelector('button').focus()}}
 const keysOff=()=>{for(const k in keys)keys[k]=false};
 function toMenu(){hideOver();tutEnd();tutoMark();if(NET)netClose();DUO=false;SPLT=null;state='start';fin=null;paused=false;$('pause').hidden=true;$('start').hidden=false;document.body.classList.add('inmenu');$('info').innerHTML='';$('banner').classList.remove('on');spawn();menuShow('main')}
@@ -2269,7 +2290,7 @@ const initA=()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioCont
 addEventListener('pointerdown',initA);addEventListener('keydown',initA);
 document.body.classList.add('inmenu');applyMap(S.map in MAPS?S.map:'rue',true);applyS();refreshLabels();tutoMark();menuShow('main');
 requestAnimationFrame(loop);
-window.__game={get NET(){return NET},get NETG(){return NETG},get NETH(){return NETH},netBodies,get DUO(){return DUO},get PL(){return PL},get GP(){return GP},get TUT(){return TUT},get ST(){return ST},showOver,get JJ(){return JJ},get fighters(){return fighters},get state(){return state},press,keys,doAct,get BIND(){return BIND}};if(TESTM)Object.assign(window.__game,{world,cam,R,scene,POL,BB,TD:()=>TD,MV,PUP,CAP,GSD,get PERSO(){return PERSO},getUp,fallDown,koPlay,legCheck,tdStart,tdInput,strike,hsWin,get clock(){return clock}});
+window.__game={get NET(){return NET},get NETG(){return NETG},get NETH(){return NETH},netBodies,get DUO(){return DUO},get PL(){return PL},get GP(){return GP},get TUT(){return TUT},get ST(){return ST},showOver,get JJ(){return JJ},get fighters(){return fighters},get state(){return state},press,keys,doAct,get BIND(){return BIND}};if(TESTM)Object.assign(window.__game,{world,cam,R,scene,POL,BB,TD:()=>TD,MV,PUP,CAP,GSD,get PERSO(){return PERSO},STU,getUp,fallDown,koPlay,legCheck,tdStart,tdInput,strike,hsWin,get clock(){return clock}});
 }
 </script>
 </body></html>

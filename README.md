@@ -144,7 +144,7 @@ Le Hell Slammer peut être évité : tant que la victime n'est pas retournée (e
 
 ## Styles de garde
 
-Menu principal → **Combattants** : choisis Kévin ou Dédé, puis sa garde (description, barres Tête / Ventre / Vitesse) ; le perso te la montre derrière le menu. Cet écran accueillera d'autres réglages plus tard. Les mêmes choix existent aussi dans Réglages → Partie → **Garde de Kévin** et **Garde de Dédé** (Dédé peut aussi être « Au hasard », changé à chaque manche). En ligne, l'invité joue Dédé avec sa propre « Garde de Kévin ».
+Menu principal → **Combattants** : un studio à part (la map et l'autre perso sont cachés), le combattant choisi pose seul sur une estrade éclairée. Choisis Kévin ou Dédé, puis sa garde (description, barres Tête / Ventre / Vitesse) ; il te la montre sur l'estrade. Cet écran accueillera d'autres réglages plus tard. Les mêmes choix existent aussi dans Réglages → Partie → **Garde de Kévin** et **Garde de Dédé** (Dédé peut aussi être « Au hasard », changé à chaque manche). En ligne, l'invité joue Dédé avec sa propre « Garde de Kévin ».
 
 | Style | Pose | Effet quand un coup est bloqué | Déplacement en garde |
 |---|---|---|---|

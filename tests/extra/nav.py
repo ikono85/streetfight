@@ -20,7 +20,7 @@ async def main():
     print('Jouer → sous-menu :',await pg.evaluate("[...document.querySelectorAll('#start .nav button')].filter(b=>b.offsetParent).map(b=>b.dataset.act)"),'focus',await pg.evaluate(F))
     await pg.wait_for_timeout(500);await pg.screenshot(path='/home/claude/shots/m_play.png')
     await pg.keyboard.press('Escape');await pg.wait_for_timeout(300);print('Échap → retour, focus',await pg.evaluate(F),'| sous-menu caché',await pg.evaluate("document.getElementById('navPlay').hidden"))
-    await pg.keyboard.press('ArrowDown');await pg.keyboard.press('ArrowDown');print('↓↓ focus',await pg.evaluate(F))
+    await pg.keyboard.press('ArrowDown');await pg.keyboard.press('ArrowDown');await pg.keyboard.press('ArrowDown');print('↓↓↓ focus',await pg.evaluate(F))
     await pg.keyboard.press('Enter');await pg.wait_for_timeout(500);print('Réglages ouvert, onglet',await pg.evaluate("document.querySelector('#tabs .on').dataset.tab"),'focus',await pg.evaluate(F))
     await pg.screenshot(path='/home/claude/shots/m_set_game.png')
     await pg.keyboard.press('ArrowRight');await pg.wait_for_timeout(300);print('→ onglet',await pg.evaluate("document.querySelector('#tabs .on').dataset.tab"))
@@ -31,7 +31,7 @@ async def main():
     await pad(4);print('LB → onglet',await pg.evaluate("document.querySelector('#tabs .on').dataset.tab"))
     await pad(1);print('B → panneau fermé',await pg.evaluate("document.getElementById('panel').hidden"),'focus',await pg.evaluate(F))
     # manette : sous-menu Jouer puis B
-    await pg.keyboard.press('ArrowUp');await pg.keyboard.press('ArrowUp');await pad(0);await pg.wait_for_timeout(300);print('A sur Jouer → focus',await pg.evaluate(F))
+    await pg.keyboard.press('ArrowUp');await pg.keyboard.press('ArrowUp');await pg.keyboard.press('ArrowUp');await pad(0);await pg.wait_for_timeout(300);print('A sur Jouer → focus',await pg.evaluate(F))
     await pad(1);print('B → focus',await pg.evaluate(F))
     # lancer un combat depuis le sous-menu, pause → réglages
     await pg.keyboard.press('Enter');await pg.wait_for_timeout(300);await pg.keyboard.press('Enter');await pg.wait_for_timeout(1500)
@@ -42,7 +42,7 @@ async def main():
     await pg.keyboard.press('Escape');await pg.wait_for_timeout(200);print('Échap → focus',await pg.evaluate(F))
     await pg.keyboard.press('ArrowDown');await pg.keyboard.press('Enter');await pg.wait_for_timeout(600);print('Menu principal →',await pg.evaluate("[__game.state,document.getElementById('navMain').hidden]"),'focus',await pg.evaluate(F))
     # shop & duo & maps toujours là
-    await pg.keyboard.press('ArrowDown');await pg.keyboard.press('Enter');await pg.wait_for_timeout(400);print('Shop ouvert',await pg.evaluate("document.querySelector('[data-p=shop]').classList.contains('on')&&!document.getElementById('sethead').hidden===false"))
+    await pg.keyboard.press('ArrowDown');await pg.keyboard.press('ArrowDown');await pg.keyboard.press('Enter');await pg.wait_for_timeout(400);print('Shop ouvert',await pg.evaluate("document.querySelector('[data-p=shop]').classList.contains('on')&&!document.getElementById('sethead').hidden===false"))
     await pg.keyboard.press('Escape');await pg.wait_for_timeout(200)
     print('errs',errs);await b.close()
 asyncio.run(main())

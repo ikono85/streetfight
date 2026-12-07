@@ -26,6 +26,7 @@ python3 -m http.server 8000
 | G | takedown (élan visible, peut rater), puis J / K pour frapper au sol (5 coups max), G pour se relever. Pendant l'élan de l'adversaire : sprawl. Au sol en dessous : marteler G pour se dégager |
 | B | en entraînement : le mannequin te fait un takedown (pour t'entraîner au sprawl et au dégagement) |
 | H | garde |
+| Y | provocation (choisie dans Combattants) ; en duo Z (gauche) / P (droite), croix bas à la manette |
 | Shift + direction | esquive du buste |
 | Espace (maintenir) | saut, plus haut si on maintient |
 | E / F / X / C | boombox : lecture-pause / suivante / précédente / charger ses musiques |
@@ -168,6 +169,16 @@ Tes animations de `nouvelle anim`, converties par `tools/anim/build3.py` (consta
 Jojo est mieux équilibré : salves de 2 à 4 bouteilles puis 3 à 5 s de pause, dégâts réduits (une bouteille au ventre fait vaciller, à la tête elle peut faire tomber), et il vise plutôt celui qui mène.
 
 Tests : `python3 tests/extra/capture2.py` (chute + relevé, K.O., esquive de jambe, Hell Slammer évité, styles de garde, Jojo).
+
+## Provocations
+
+Six provocations en capture de mouvement, converties par `tools/anim/build4.py` (constante `PROV`, version allégée rangée dans `streetfight fame\02_Animations\Provocations\optimise_jeu`) : **Viens !**, **Rage**, **Salut poli**, **Danse hip-hop**, **Salsa**, **Frime**.
+
+- Touche **Y** en combat (Z / P en duo, croix bas à la manette). Impossible au sol, en déséquilibre ou pendant un coup.
+- **Risque** : pendant la provocation tu prends **+25 %** de dégâts, et un coup l'interrompt.
+- **Récompense** : si elle va jusqu'au bout, tes coups font **+20 %** pendant 4 s.
+- Choix dans **Combattants → Provocation** (D'origine : Viens ! pour Kévin, Rage pour Dédé ; ou Au hasard). Un clic la joue sur l'estrade. Gardée en ligne.
+- L'IA te nargue parfois quand tu es au sol.
 
 ## Écran Combattants : apparence
 

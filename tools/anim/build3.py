@@ -28,15 +28,17 @@ def clip(name,c0,c1,dur,basis_at='start',extra=None):
     h=P(fr[0],'head')-P(fr[0],'hips');t['hd0']=[round(float(np.dot(h,L)),3),round(float(np.dot(h,F)),3)]
     if extra:t.update(extra)
     return t
-out={}
-# garde au repos : bras + buste en boucle (format des coups : directions de segments)
-o,_,_=convert(J('idle'),'hL','uaL',crop=(0,99));out['IDLE']={k:o[k] for k in ['al','ar','fl','fr','tu']};out['IDLE']['n']=o['n'];out['IDLE']['T']=o['T']
-out['GETUP']=clip('getup',0,54,1.2,'end')                 # sur le dos -> debout, face à la fin
-out['FALL']=clip('fall',8,46,1.0)                          # chute en arrière (sans K.O.)
-out['KOH1']=clip('koh1',30,84,1.35)                        # K.O. à la tête, part en arrière
-out['KOH2']=clip('koh2',34,112,1.9)                        # K.O. à la tête, tourne et s'écroule en avant
-out['KOB']=clip('kob',0,46,1.15)                           # K.O. au ventre, plié en deux puis sur le dos
-out['DLEG']=clip('dleg',14,46,.62,extra={'w0':4,'w1':26})  # esquive de la jambe avant (fenêtre où la jambe est retirée)
-json.dump(out,open('cap.json','w'),separators=(',',':'))
-for k,v in out.items():print(k,'images',v['n'],'vitesse',v.get('sp'),'hd0',v.get('hd0'))
-print('taille',os.path.getsize('cap.json')//1024,'Ko')
+if __name__=='__main__':
+  out={}
+  # garde au repos : bras + buste en boucle (format des coups : directions de segments)
+  o,_,_=convert(J('idle'),'hL','uaL',crop=(0,99));out['IDLE']={k:o[k] for k in ['al','ar','fl','fr','tu']};out['IDLE']['n']=o['n'];out['IDLE']['T']=o['T']
+  out['GETUP']=clip('getup',0,54,1.2,'end')                 # sur le dos -> debout, face à la fin
+  out['FALL']=clip('fall',8,46,1.0)                          # chute en arrière (sans K.O.)
+  out['KOH1']=clip('koh1',30,84,1.35)                        # K.O. à la tête, part en arrière
+  out['KOH2']=clip('koh2',34,112,1.9)                        # K.O. à la tête, tourne et s'écroule en avant
+  out['KOB']=clip('kob',0,46,1.15)                           # K.O. au ventre, plié en deux puis sur le dos
+  out['DLEG']=clip('dleg',14,46,.62,extra={'w0':4,'w1':26})  # esquive de la jambe avant (fenêtre où la jambe est retirée)
+  json.dump(out,open('cap.json','w'),separators=(',',':'))
+  for k,v in out.items():print(k,'images',v['n'],'vitesse',v.get('sp'),'hd0',v.get('hd0'))
+  print('taille',os.path.getsize('cap.json')//1024,'Ko')
+

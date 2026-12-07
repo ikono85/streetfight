@@ -169,6 +169,17 @@ Jojo est mieux équilibré : salves de 2 à 4 bouteilles puis 3 à 5 s de pause,
 
 Tests : `python3 tests/extra/capture2.py` (chute + relevé, K.O., esquive de jambe, Hell Slammer évité, styles de garde, Jojo).
 
+## Écran Combattants : apparence
+
+En plus de la garde, chaque combattant (Kévin et Dédé séparément) peut changer :
+- **Peau** : 10 teintes.
+- **Cheveux** : coupe courte, rasée ou chauve, et 12 couleurs (noir, bruns, châtain, blonds, roux, gris, blanc, bleu, rose, vert).
+- **Barbe** : sans ou barbe courte.
+- **Yeux** : 6 couleurs.
+- **Haut**, **Bas**, **Chaussures** : 15 couleurs chacun.
+
+Chaque réglage a un bouton « D'origine », et « Tout remettre d'origine » remet tout le perso comme avant. Les boutons **Corps / Visage** changent la vue ; la caméra zoome toute seule sur le visage quand on règle la peau, les cheveux, la barbe ou les yeux. Les choix sont gardés, servent en combat et sont envoyés à l'autre joueur en ligne. Test : `tests/extra/perso2.py`.
+
 ## Apparence des persos
 
 Kévin et Dédé restent faits de formes simples (la physique et les coups ne changent pas), mais beaucoup plus travaillées (`makeLook` dans `index.html`) :

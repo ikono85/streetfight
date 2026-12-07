@@ -82,8 +82,12 @@ body.inmenu #clk{display:none}
 .item img{width:84px;height:84px;border-radius:4px;background:#3a2e40;border:2px solid #000;object-fit:cover}
 .psec{font:15px Bungee,sans-serif;font-weight:400;color:#ffd36b;margin:14px 0 2px;letter-spacing:.02em}
 .glist{display:grid;gap:9px}
-.sklist{display:flex;flex-wrap:wrap;gap:9px;margin-top:8px}
-.skc{width:40px;height:40px;border-radius:50%;border:3px solid #000;box-shadow:0 3px 0 #000;cursor:pointer;padding:0;transition:transform 120ms var(--ease-out)}
+.sklist{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pseg{margin-top:8px;display:inline-flex}
+.pbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0 2px}
+.preset{font:12px Bungee,sans-serif;color:#cdbca6;background:none;border:2px solid #4a3d52;border-radius:12px;padding:6px 10px;cursor:pointer;transition:color 120ms,border-color 120ms}
+.preset:hover{color:#fff6e8;border-color:#7a6a84}.preset:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.skc{width:36px;height:36px;border-radius:50%;border:3px solid #000;box-shadow:0 3px 0 #000;cursor:pointer;padding:0;transition:transform 120ms var(--ease-out)}
 .skc:hover{transform:translateY(-2px)}.skc:active{transform:translateY(1px);box-shadow:0 1px 0 #000}
 .skc:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .skc.on{border-color:#7fd4a0;box-shadow:0 0 0 3px #7fd4a0,0 3px 0 #000}
@@ -360,8 +364,22 @@ body.inmenu #netlbl{display:none}
  </section>
  <section data-p="perso"><h2>Combattants</h2>
   <div class="shophead"><span class="note" id="persoWhoTxt">Personnalise ton combattant</span><div class="seg" id="persoWho"><button data-f="0">Kévin</button><button data-f="1">Dédé</button></div></div>
+  <div class="pbar"><div class="seg" id="persoView" aria-label="Vue"><button data-z="0">Corps</button><button data-z="1">Visage</button></div><button class="preset" id="persoReset">Tout remettre d'origine</button></div>
   <h3 class="psec">Peau</h3>
   <div id="persoSkin" class="sklist" role="group" aria-label="Couleur de peau"></div>
+  <h3 class="psec">Cheveux</h3>
+  <div id="persoHs" class="seg pseg" role="group" aria-label="Coupe de cheveux"></div>
+  <div id="persoHc" class="sklist" role="group" aria-label="Couleur des cheveux"></div>
+  <h3 class="psec">Barbe</h3>
+  <div id="persoBd" class="seg pseg" role="group" aria-label="Barbe"></div>
+  <h3 class="psec">Yeux</h3>
+  <div id="persoEc" class="sklist" role="group" aria-label="Couleur des yeux"></div>
+  <h3 class="psec">Haut</h3>
+  <div id="persoTc" class="sklist" role="group" aria-label="Couleur du haut"></div>
+  <h3 class="psec">Bas</h3>
+  <div id="persoBc" class="sklist" role="group" aria-label="Couleur du bas"></div>
+  <h3 class="psec">Chaussures</h3>
+  <div id="persoShc" class="sklist" role="group" aria-label="Couleur des chaussures"></div>
   <h3 class="psec">Garde</h3>
   <p class="note">Ce que fait ton perso quand tu maintiens Garde. Il te la montre sur l'estrade.</p>
   <div id="persoGuard" class="glist"></div>
@@ -749,8 +767,21 @@ const eyeM=new THREE.MeshBasicMaterial({color:0x111111});
    vitesse de déplacement en garde, et bonus propre au style */
 /* couleurs de peau (de la plus claire à la plus foncée) ; -1 = celle d'origine du perso */
 const SKINS=[0xf6dcc8,0xefc8a8,0xe3b089,0xd4a074,0xc08a5c,0xa8714a,0x8c5a38,0x6e4329,0x55321f,0x3c2416];
-function skinOf(id){let v=-1;try{v=NETG?(id===1?S.sk1:NET&&NET.skH!=null?NET.skH:-1):NETH&&id===1&&NET&&NET.sk2!=null?NET.sk2:S[id?'sk2':'sk1']}catch(e){}return v}
-function skinApply(F){if(!F||!F.skinM)return;const v=skinOf(F.id);F.skinM.color.set(v>=0&&v<SKINS.length?SKINS[v]:F.skin0);if(F.skinVM)F.skinVM.color.copy(F.skinM.color);if(F.lipM)F.lipM.color.copy(F.skinM.color).multiply(LIPK)}
+/* apparence réglable : sk peau, hc cheveux, ec yeux, tc haut, bc bas, shc chaussures (couleurs), hs coupe (0 courte, 1 rasée, 2 chauve), bd barbe (0 sans, 1 avec) ; -1 = d'origine */
+const HAIRC=[0x0e0e0e,0x2a1a10,0x4a2c18,0x7a5230,0xc9a060,0xe6d09a,0x8a3418,0x8c8c8a,0xe8e6e0,0x2a4fc0,0xd0407a,0x2f9a4c],HAIRN=['Noir','Brun foncé','Brun','Châtain','Blond','Blond clair','Roux','Gris','Blanc','Bleu','Rose','Vert'];
+const EYEC=[0x24160c,0x5b3a1f,0x86602e,0x4f6e32,0x3f72aa,0x6f7b88],EYEN=['Marron foncé','Marron','Noisette','Vert','Bleu','Gris'];
+const CLOTH=[0xd8262b,0x7a1424,0xe8721c,0xf2c418,0x2f9a4c,0x16503a,0x2a7bd6,0x1b2a4a,0x3a5a8c,0x6a3cb0,0xe85a9a,0x1a1a1e,0x6e6e72,0xf2f2ee,0xc8b48a],CLOTHN=['Rouge','Bordeaux','Orange','Jaune','Vert','Vert foncé','Bleu','Bleu marine','Jean','Violet','Rose','Noir','Gris','Blanc','Beige'];
+const LOOKK=['sk','hc','ec','tc','bc','shc','hs','bd'],myLook=()=>{const o={};for(const k of LOOKK)o[k]=S[k+'1']??-1;return o};
+function lookOf(id){const o={};let net=null;try{net=NETG?(id===1?null:NET&&NET.lkH):NETH&&id===1&&NET?NET.lk2:null}catch(e){}
+ for(const k of LOOKK){let v=-1;try{v=net?(net[k]??-1):NETG&&id!==1?-1:S[k+(NETG?'1':id?'2':'1')]}catch(e){}o[k]=v==null?-1:v}return o}
+const eyeMat=hex=>LK.eyeM[hex]||(LK.eyeM[hex]=new THREE.MeshStandardMaterial({map:LK.eye(hex),roughness:.08}));
+function lookApply(F){if(!F||!F.skinM)return;const o=lookOf(F.id),pick=(P,v,d)=>v>=0&&v<P.length?P[v]:d;
+ F.skinM.color.set(pick(SKINS,o.sk,F.skin0));if(F.skinVM)F.skinVM.color.copy(F.skinM.color);if(F.lipM)F.lipM.color.copy(F.skinM.color).multiply(LIPK);
+ if(!F.tint)return;const B=F.base,set=(r,hex)=>{for(const[m,k]of F.tint[r])m.color.set(hex).multiplyScalar(k)};
+ set('top',pick(CLOTH,o.tc,B.top));set('bot',pick(CLOTH,o.bc,B.bot));set('shoe',pick(CLOTH,o.shc,B.shoe));set('hair',pick(HAIRC,o.hc,B.hair));
+ const em=eyeMat(pick(EYEC,o.ec,B.eye));for(const e of F.eyes||[])e.ball.material=em;
+ const hs=o.hs>=0?o.hs:(B.style?1:0),bd=o.bd>=0?o.bd:(B.style?1:0),H=F.hairParts;if(H){F.hsShort=hs===0;H.base.visible=hs===0;H.fur.visible=hs===0&&!F.capOn;H.buzz.visible=hs===1;H.beard.visible=bd===1}}
+const skinApply=lookApply;
 const GSN=['Garde haute','Peek-a-boo','Philly shell','Garde longue','Garde croisée','Mains basses'];
 const GSD=[/* main au menton un peu en avant du visage : collée à la tête, la physique la repoussait et la garde tremblait */
  {p:[[[.65,-.05,-.72],[.35,-.22,1]],[[.65,-.05,-.72],[.35,-.22,1]]],k:[80,48],head:.25,arm:.25,tor:null,mv:.9},
@@ -832,7 +863,10 @@ function makeLook(F,col){
   shoeAcc=new THREE.MeshStandardMaterial({color:col.style?0xffffff:col.top,roughness:.5}),
   eyeM=LK.eyeM[col.eye]||(LK.eyeM[col.eye]=new THREE.MeshStandardMaterial({map:LK.eye(col.eye||0x4a3020),roughness:.08}));
  const skinV=skin.clone();skinV.vertexColors=true;/* crâne : même peau + ombres douces et rougeurs peintes (couleurs de sommets) */
- F.skinM=skin;F.skinVM=skinV;F.skin0=col.skin;F.lipM=lip;/* couleur de peau réglable dans l'écran Combattants (les lèvres suivent) */
+ F.skinM=skin;F.skinVM=skinV;F.skin0=col.skin;F.lipM=lip;
+ /* couleurs réglables dans l'écran Combattants : chaque matériau garde sa nuance (facteur) par rapport à la couleur choisie */
+ F.base={top:col.top,bot:col.bot,hair:col.hair,shoe:col.shoe,eye:col.eye||0x4a3020,style:col.style};
+ F.tint={top:[[top,1],[dark,.6]],bot:[[bot,1]],hair:[[hairM,1],[stubH,1],[stubB,1]],shoe:[[shoeUp,1]]};if(!col.style)F.tint.top.push([shoeAcc,1]);/* couleur de peau réglable dans l'écran Combattants (les lèvres suivent) */
  const A=(p,o)=>{p.add(o);return o},M=(g,m,x=0,y=0,z=0)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);return o},
   rb=(w,h,d,r,m,x,y,z)=>M(new RoundedBoxGeometry(w,h,d,3,r),m,x,y,z),
   ell=(rx,ry,rz,m,x,y,z,seg=16)=>{const o=M(new THREE.SphereGeometry(1,seg,Math.max(6,seg*.7|0)),m,x,y,z);o.scale.set(rx,ry,rz);return o},
@@ -875,18 +909,16 @@ function makeLook(F,col){
   {const lipG=(w,h,dp,k)=>{const g=new THREE.SphereGeometry(1,24,10);g.scale(w,h,dp);const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i);p.setZ(i,p.getZ(i)-k*x*x)}g.computeVertexNormals();return g};
    head.add(M(lipG(.0205,.0051,.0085,15),lip,0,-.0605,fz(0,-.0605)+.0012));head.add(M(lipG(.018,.0064,.0094,16),lip,0,-.0716,fz(0,-.0716)+.0008));
    const pts=[];for(let i=0;i<=8;i++){const x=-.0225+i*.045/8;pts.push(new THREE.Vector3(x,-.0663+Math.abs(x)*.05,fz(x,-.066)+.0058*(1-(x/.0235)**2)))}head.add(tube(pts,.0011,LK.darkM,16))}
-  /* cheveux */
-  if(!col.style){/* Kévin : coupe courte texturée, plus de volume sur le dessus, mèches vers l'avant */
-   /* base sombre collée au crâne, puis 8 couches de « fourrure » : chaque cheveu est un point de la texture, plus il est clair plus il monte haut ;
-      les couches hautes glissent vers l'avant (cheveux peignés depuis le haut du crâne) */
-   const thick=d=>.003+.021*sm01(.2,.95,d.y)+.008*gbump(d,[0,.72,.69],.28),crown=new THREE.Vector3(.18,.8,-.57).normalize();
+  /* cheveux : toutes les coupes sont construites (courte = base + couches de fourrure, rasée, barbe), l'écran Combattants choisit ce qui se voit */
+  {const thick=d=>.003+.021*sm01(.2,.95,d.y)+.008*gbump(d,[0,.72,.69],.28),crown=new THREE.Vector3(.18,.8,-.57).normalize();
    const base=M(cgeo('hairK',()=>headGeo(()=>.0012,hairW,80)),hairM);head.add(base);keep.push(base);const fur=new THREE.Group();head.add(fur);keep.push(fur);F.hairTop=fur;
    for(let i=1;i<=7;i++){const f=i/7,g=cgeo('furK'+i,()=>{const g=new THREE.SphereGeometry(1,64,48),p=g.attributes.position,d=new THREE.Vector3(),v=new THREE.Vector3(),fl=new THREE.Vector3(),wa=new Float32Array(p.count);
     for(let j=0;j<p.count;j++){d.fromBufferAttribute(p,j).normalize();const w=hairW(d),h=thick(d)*f;wa[j]=w;headPt(d,-.012+(h+.0012+.012)*w,v);
      fl.copy(d).sub(crown);fl.addScaledVector(d,-fl.dot(d));if(fl.lengthSq()>1e-6)v.addScaledVector(fl.normalize(),h*.55*w);p.setXYZ(j,v.x,v.y,v.z)}
-    g.computeVertexNormals();cropGeo(g,wa);return g}),m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:new THREE.Color(col.hair).multiplyScalar(.55+.6*f),map:LK.hair,alphaMap:LK.fur,alphaTest:.12+.8*f,roughness:.75}));m.castShadow=false;m.userData.noShadow=1;fur.add(m)}}
-  else{/* Dédé : crâne rasé et barbe courte (poils ras) */
-   for(const[k,f,m]of[['buzzD',()=>headGeo(()=>.0021,hairW,84,-.006),stubH],['beardD',()=>headGeo(()=>.0026,beardW,84,-.006),stubB]]){const o=M(cgeo(k,f),m);o.userData.noShadow=1;head.add(o);keep.push(o)}}
+    g.computeVertexNormals();cropGeo(g,wa);return g}),m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:new THREE.Color(col.hair).multiplyScalar(.55+.6*f),map:LK.hair,alphaMap:LK.fur,alphaTest:.12+.8*f,roughness:.75}));m.castShadow=false;m.userData.noShadow=1;fur.add(m);F.tint.hair.push([m.material,.55+.6*f])}
+   const buzz=M(cgeo('buzzD',()=>headGeo(()=>.0021,hairW,84,-.006)),stubH),beard=M(cgeo('beardD',()=>headGeo(()=>.0026,beardW,84,-.006)),stubB);
+   for(const o of[buzz,beard]){o.userData.noShadow=1;head.add(o);keep.push(o)}
+   F.hairParts={base,fur,buzz,beard};F.hsShort=!col.style;base.visible=fur.visible=!col.style;buzz.visible=beard.visible=!!col.style}
   keep.push(skull);const bk=bakePart(head,keep);F.surf={head:[skull,...bk.filter(o=>o.material===skin)]};L.head=head}
  /* ===== buste : galbé (épaules tombantes, poitrine, omoplates) ; capuche (Kévin) ou col montant zippé (Dédé) ===== */
  {const tor=new THREE.Group(),prof=[[0,-.232],[.158,-.23],[.165,-.2],[.161,-.13],[.166,-.04],[.18,.05],[.196,.12],[.2,.16],[.19,.195],[.152,.222],[.088,.238],[0,.243]];
@@ -902,7 +934,7 @@ function makeLook(F,col){
    const bag=ell(.118,.085,.04,top,0,.168,-.118,20);bag.rotation.x=-.42;tor.add(bag);
    for(const s of[-1,1]){const x=s*.034,y0=.2,y1=.08;tor.add(tube([new THREE.Vector3(x,y0,fz(x,y0)+.006),new THREE.Vector3(x+s*.003,(y0+y1)/2,fz(x,(y0+y1)/2)+.006),new THREE.Vector3(x+s*.006,y1,fz(x,y1)+.005)],.0042,trim,8));
     tor.add(M(new THREE.CylinderGeometry(.0052,.0052,.016,8),LK.metalM,x+s*.006,y1-.008,fz(x,y1)+.005))}
-   const pk=rb(.23,.11,.014,.006,new THREE.MeshStandardMaterial({color:new THREE.Color(col.top).multiplyScalar(.86),map:fabT.knit,roughness:.92}),0,-.115,fz(0,-.115)-.003);tor.add(pk)}/* poche kangourou */
+   const pkM=new THREE.MeshStandardMaterial({color:new THREE.Color(col.top).multiplyScalar(.86),map:fabT.knit,roughness:.92});F.tint.top.push([pkM,.86]);const pk=rb(.23,.11,.014,.006,pkM,0,-.115,fz(0,-.115)-.003);tor.add(pk)}/* poche kangourou */
   else{tor.add(lathe([[.071,.21],[.079,.235],[.078,.262],[.07,.28]],top,24));/* col montant */
    const zp=[];for(let y=-.24;y<=.275;y+=.03)zp.push(new THREE.Vector3(0,y,y>.21?.075:fz(0,y)+.0016));tor.add(tube(zp,.0034,LK.metalM,24));
    tor.add(rb(.012,.022,.006,.002,LK.metalM,0,.2,fz(0,.2)+.006));for(const s of[-1,1])tor.add(rb(.022,.012,.006,.002,stripe,s*.08,.17,fz(s*.08,.17)+.002))}
@@ -910,7 +942,7 @@ function makeLook(F,col){
  /* ===== bassin : jean + ceinture (Kévin), pantalon de survêtement (Dédé) ===== */
  {const pel=new THREE.Group();pel.add(rb(.305,.2,.215,.07,bot,0,0,0));
   if(!col.style){pel.add(rb(.312,.032,.224,.012,new THREE.MeshStandardMaterial({color:0x3a2416,roughness:.6}),0,.082,0));pel.add(rb(.04,.026,.012,.004,LK.metalM,0,.082,.113));
-   for(const s of[-1,1])pel.add(rb(.075,.07,.008,.006,new THREE.MeshStandardMaterial({color:new THREE.Color(col.bot).multiplyScalar(.8),map:fabT.denim,roughness:.9}),s*.068,.0,-.108))}
+   {const pbM=new THREE.MeshStandardMaterial({color:new THREE.Color(col.bot).multiplyScalar(.8),map:fabT.denim,roughness:.9});F.tint.bot.push([pbM,.8]);for(const s of[-1,1])pel.add(rb(.075,.07,.008,.006,pbM,s*.068,.0,-.108))}}
   else pel.add(rb(.31,.03,.222,.012,dark,0,.085,0));
   bakePart(pel);L.pel=pel}
  for(const s of[1,-1]){const S=s>0?'L':'R';
@@ -948,7 +980,7 @@ function makeLook(F,col){
  return L}
 /* visage vivant : clignements, yeux fermés au K.O., regard qui suit l'adversaire (ou la caméra au menu) */
 const FUQ=new THREE.Quaternion(),FUV=new THREE.Vector3();
-function faceUpd(F,dt){if(!F.eyes)return;if(F.hairTop){const h=F.p.head.position;F.hairTop.visible=!F.capOn&&cam.position.distanceToSquared(h)<12}/* couches de cheveux seulement de près */F.blT=(F.blT??1+Math.random()*3)-dt;let c=0;if(F.blT<0){const k=-F.blT/.14;c=k<1?Math.sin(k*Math.PI):0;if(k>=1)F.blT=2+Math.random()*4}
+function faceUpd(F,dt){if(!F.eyes)return;if(F.hairTop){const h=F.p.head.position;F.hairTop.visible=F.hsShort&&!F.capOn&&cam.position.distanceToSquared(h)<12}/* couches de cheveux seulement de près */F.blT=(F.blT??1+Math.random()*3)-dt;let c=0;if(F.blT<0){const k=-F.blT/.14;c=k<1?Math.sin(k*Math.PI):0;if(k>=1)F.blT=2+Math.random()*4}
  if(F.ko)c=1;else if(F.stun>20)c=Math.max(c,.45);F.lidC=(F.lidC||0)+(c-(F.lidC||0))*Math.min(1,dt*30);
  const hp=F.p.head.position,o=F.opp,tg=state==='start'||!o||!o.p||!o.p.head?cam.position:o.p.head.position,a=Math.min(1,dt*16);
  FUQ.copy(F.p.head.quaternion).invert();FUV.set(tg.x-hp.x,tg.y-hp.y,tg.z-hp.z).applyQuaternion(FUQ);
@@ -1698,7 +1730,7 @@ function loop(now){
  requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;fpsTick(now);pollPad();if(paused){R.render(scene,cam);return}
  const[A,B]=fighters;
  if(NETG)netGuest(dt);else{
- ctrl(A,0);if(DUO)ctrl(B,1);else ai(B,A,dt);shStep(dt);if(PERSO&&state==='start'&&SHOPF!=null&&!(TESTM&&window.__cam&&window.__cam.ng)){const F=fighters[SHOPF];if(F&&!F.att&&!F.ko)F.guarding=true}stuFrame();/* écran Combattants : le perso montre sa garde */
+ ctrl(A,0);if(DUO)ctrl(B,1);else ai(B,A,dt);shStep(dt);if(PERSO&&state==='start'&&SHOPF!=null&&!STU.zoom&&!(TESTM&&window.__cam&&window.__cam.ng)){/* vue visage : garde baissée pour bien voir la tête */const F=fighters[SHOPF];if(F&&!F.att&&!F.ko)F.guarding=true}stuFrame();/* écran Combattants : le perso montre sa garde */
  for(const[f,o]of[[A,B],[B,A]]){if(f.bal>0)f.yawT=Math.atan2(o.p.pel.position.x-f.p.pel.position.x,o.p.pel.position.z-f.p.pel.position.z)}
  updFin(dt);
  slow=Math.max(0,slow-dt);world.step(DT,slow>0?dt*.25:dt,8);
@@ -1733,7 +1765,7 @@ function loop(now){
  for(let i=fxs.length-1;i>=0;i--){const x=fxs[i];x.t+=dt;const k=x.t/x.life;if(x.v){x.m.position.addScaledVector(x.v,dt);x.v.y-=14*dt}else x.m.scale.setScalar(1+k*x.grow);x.m.material.opacity=Math.max(0,1-k);if(k>=1){scene.remove(x.m);x.m.material.dispose();fxs.splice(i,1)}}
  const a=A.p.pel.position,b=B.p.pel.position,mx=(a.x+b.x)/2,mz=(a.z+b.z)/2,sep=Math.hypot(a.x-b.x,a.z-b.z),far=cam.aspect<1?1.7:1;
  if(TESTM&&window.__cam){const c=window.__cam,F=fighters[c.f||0],B=F.p[c.part||'head'],p=B.position.clone();if(c.off)p.vadd(B.quaternion.vmult(V(...c.off)),p);const fw=B.quaternion.vmult(V(0,0,1)),a=Math.atan2(fw.x,fw.z)+(c.ang||0);cam.position.set(p.x+Math.sin(a)*c.dist,p.y+(c.h||0),p.z+Math.cos(a)*c.dist);cam.lookAt(p.x,p.y+(c.ly||0),p.z)}/* tests : caméra posée à la main (face au morceau visé) */
- else if(state==='start'&&SHOPF!=null&&fighters[SHOPF]&&STU.on){const F=fighters[SHOPF],p=F.p.pel.position,a=F.yaw+Math.sin(now/1000*.45)*.85;cam.position.set(p.x+Math.sin(a)*3.1,p.y+.55,p.z+Math.cos(a)*3.1);/* on tourne doucement devant lui, sans passer dans son dos */cam.lookAt(p.x,p.y+.05,p.z);cam.translateX(-.9)}/* studio : le perso en entier */
+ else if(state==='start'&&SHOPF!=null&&fighters[SHOPF]&&STU.on){const F=fighters[SHOPF],z=STU.zv=(STU.zv||0)+((STU.zoom|0)-(STU.zv||0))*.08,P=F.p.pel.position,Hd=F.p.head.position,lx=P.x+(Hd.x-P.x)*z,ly=P.y+.05+(Hd.y-P.y-.05)*z,lz=P.z+(Hd.z-P.z)*z,d=3.1+(.9-3.1)*z,a=F.yaw+Math.sin(now/1000*.45)*(.85-.45*z);cam.position.set(lx+Math.sin(a)*d,ly+.5-.46*z,lz+Math.cos(a)*d);/* on tourne doucement devant lui, sans passer dans son dos ; zoom sur le visage pour peau, cheveux, barbe, yeux */cam.lookAt(lx,ly,lz);cam.translateX(-.9+.62*z)}/* studio : le perso en entier */
  else if(state==='start'&&SHOPF!=null&&fighters[SHOPF]){const h=fighters[SHOPF].p.head.position,T=now/1000*.45;cam.position.set(h.x+Math.sin(T)*1.7,h.y+.12,h.z+Math.cos(T)*1.7);cam.lookAt(h.x,h.y-.28,h.z);cam.translateX(-.55)}
   else if(state==='start'){const T=now/1000*.11;cam.position.set(mx+1.2+Math.sin(T)*4.6,2.3+Math.sin(T*.7)*.35,mz+4.4+Math.cos(T)*1.4);cam.lookAt(mx-1.3,1.15,mz-.4)}else{
  const tx=mx,ty=Math.min(2.1+sep*.25,MP.camMax||99),tz=mz*.5+(4.6+sep*.85)*far;cam.position.x+=(tx-cam.position.x)*Math.min(1,dt*3);cam.position.y+=(ty-cam.position.y)*Math.min(1,dt*3);cam.position.z+=(tz-cam.position.z)*Math.min(1,dt*3);
@@ -2183,7 +2215,7 @@ shopSmall();cosApplyAll();
 /* ---------- écran Combattants : garde (et plus tard d'autres réglages) ---------- */
 let PERSO=false;
 /* studio de personnalisation : on cache la map et l'autre perso, le combattant choisi pose seul sur une estrade éclairée */
-const STU={on:false,grp:null,saved:null,keep:null,bg:null,fog:null,y:0};
+const STU={zoom:0,zv:0,on:false,grp:null,saved:null,keep:null,bg:null,fog:null,y:0};
 function stuBuild(){const g=new THREE.Group();
  const cv=document.createElement('canvas');cv.width=4;cv.height=256;const cx=cv.getContext('2d'),gr=cx.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#07050a');gr.addColorStop(.55,'#241630');gr.addColorStop(.8,'#3a2238');gr.addColorStop(1,'#120c16');cx.fillStyle=gr;cx.fillRect(0,0,4,256);
  const bt=new THREE.CanvasTexture(cv);bt.colorSpace=THREE.SRGBColorSpace;
@@ -2200,7 +2232,7 @@ function stuOn(F){if(!F||!F.mesh)return;if(STU.on)stuOff();if(!STU.grp)stuBuild(
  for(const[o]of STU.saved)if(!STU.keep.has(o))o.visible=false;
  const p=F.p.pel.position;STU.y=p.y-.98;STU.grp.position.set(p.x,STU.y,p.z);STU.grp.visible=true;
  STU.bg=scene.background;STU.fog=[scene.fog.near,scene.fog.far];scene.background=new THREE.Color(0x07050a);scene.fog.near=40;scene.fog.far=80;STU.on=true}
-function stuOff(){if(!STU.on)return;STU.on=false;for(const[o,v]of STU.saved)o.visible=v;STU.saved=null;STU.grp.visible=false;scene.background=STU.bg;scene.fog.near=STU.fog[0];scene.fog.far=STU.fog[1]}
+function stuOff(){if(!STU.on)return;STU.on=false;STU.zoom=STU.zv=0;for(const[o,v]of STU.saved)o.visible=v;STU.saved=null;STU.grp.visible=false;scene.background=STU.bg;scene.fog.near=STU.fog[0];scene.fog.far=STU.fog[1]}
 function stuFrame(){if(!STU.on)return;for(const[o]of STU.saved)if(!STU.keep.has(o))o.visible=false;for(const o of scene.children)if(o.visible&&!STU.keep.has(o)){STU.saved.push([o,true]);o.visible=false}/* objets ajoutés pendant le studio */const F=fighters[SHOPF??0];if(F){const p=F.p.pel.position;STU.grp.position.x+=(p.x-STU.grp.position.x)*.1;STU.grp.position.z+=(p.z-STU.grp.position.z)*.1}}
 const GSDESC=['Poings au visage, coudes rentrés. La garde de base, solide partout.','Poings serrés devant la figure, buste penché. Protège très bien la tête.','Bras avant bas sur le ventre, main arrière au menton. Couvre aussi le ventre ; après un blocage, ton coup suivant est un contre (+30 %).','Bras avant tendu. Celui qui tape dedans est repoussé.','Avant-bras croisés devant toi. La plus solide, mais tu avances lentement.','Mains à la ceinture. Bloque mal, mais tu bouges très vite.'];
 const gsKey=f=>f?'g2':'g1';
@@ -2214,16 +2246,26 @@ function buildPerso(){persoSmall();const f=SHOPF??0,k=gsKey(f),cur=S[k];
  for(const i of opts){const d=GSD[i],on=cur===i,b=document.createElement('button');b.className='gcard'+(on?' on':'');b.dataset.g=i;b.setAttribute('aria-pressed',on);
   if(d)b.innerHTML='<b>'+GSN[i]+'</b><span class="tagon">'+(on?'✓ Choisie':'')+'</span><p>'+GSDESC[i]+'</p><span class="gbars">'+bar('Tête',1-d.head)+bar('Ventre',d.tor==null?0:1-d.tor)+bar('Vitesse',d.mv/1.6)+'</span>';
   else b.innerHTML='<b>Au hasard</b><span class="tagon">'+(on?'✓ Choisie':'')+'</span><p>Dédé change de garde à chaque manche.</p>';
-  b.onclick=()=>{blip();S[k]=i;saveS();applyS();fighters[f].gs=gsPick(i);buildPerso()};
+  b.onclick=()=>{blip();S[k]=i;saveS();applyS();fighters[f].gs=gsPick(i);STU.zoom=0;buildPerso()};
   L.appendChild(b);if(foc===String(i))b.focus()}
- const K=$('persoSkin'),kk=f?'sk2':'sk1',cs=S[kk]??-1,fs=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.sk;K.innerHTML='';
- const hex=c=>'#'+c.toString(16).padStart(6,'0'),F0=fighters[f];
- for(let i=-1;i<SKINS.length;i++){const b=document.createElement('button');b.className='skc'+(i<0?' def':'')+(cs===i?' on':'');b.dataset.sk=i;b.setAttribute('aria-pressed',cs===i);
-  b.style.background=hex(i<0?(F0?F0.skin0:0xe3b089):SKINS[i]);if(i<0)b.textContent="D'origine";b.setAttribute('aria-label',i<0?"Peau d'origine":'Teinte '+(i+1)+' sur '+SKINS.length);b.title=i<0?"D'origine":'Teinte '+(i+1);
-  b.onclick=()=>{blip();S[kk]=i;saveS();skinApply(fighters[f]);buildPerso()};K.appendChild(b);if(fs===String(i))b.focus()}}
+ const n=f?'2':'1',F0=fighters[f],B=F0&&F0.base||{},hex=c=>'#'+c.toString(16).padStart(6,'0'),ae=document.activeElement,fr=ae&&ae.dataset&&ae.dataset.r,fv=ae&&ae.dataset&&ae.dataset.v;
+ const pickv=(k,i,z)=>{blip();S[k+n]=i;saveS();lookApply(fighters[f]);STU.zoom=z;buildPerso()};
+ /* rangée de pastilles de couleur ; la première = couleur d'origine du perso */
+ const sw=(id,k,P,N,def,z)=>{const K=$(id),cur=S[k+n]??-1;K.innerHTML='';for(let i=-1;i<P.length;i++){const b=document.createElement('button'),on=cur===i;b.className='skc'+(i<0?' def':'')+(on?' on':'');b.dataset.r=k;b.dataset.v=i;b.setAttribute('aria-pressed',on);
+   b.style.background=hex(i<0?def:P[i]);if(i<0){b.textContent="D'origine";const c=new THREE.Color(def);b.style.color=c.r*.3+c.g*.59+c.b*.11>.5?'#140f16':'#fff6e8'}const t=i<0?"D'origine":N?N[i]:'Teinte '+(i+1)+' sur '+P.length;b.setAttribute('aria-label',t);b.title=t;
+   b.onclick=()=>pickv(k,i,z);K.appendChild(b);if(fr===k&&fv===String(i))b.focus()}};
+ /* boutons à choix (coupe, barbe) */
+ const sg=(id,k,opts,z)=>{const K=$(id),cur=S[k+n]??-1;K.innerHTML='';for(const[i,t]of opts){const b=document.createElement('button');b.textContent=t;b.dataset.r=k;b.dataset.v=i;b.classList.toggle('on',cur===i);b.setAttribute('aria-pressed',cur===i);b.onclick=()=>pickv(k,i,z);K.appendChild(b);if(fr===k&&fv===String(i))b.focus()}};
+ sw('persoSkin','sk',SKINS,null,F0?F0.skin0:0xe3b089,1);
+ sg('persoHs','hs',[[-1,"D'origine"],[0,'Courte'],[1,'Rasée'],[2,'Chauve']],1);sw('persoHc','hc',HAIRC,HAIRN,B.hair??0x2a1a10,1);
+ sg('persoBd','bd',[[-1,"D'origine"],[0,'Sans'],[1,'Barbe courte']],1);
+ sw('persoEc','ec',EYEC,EYEN,B.eye??0x4a3020,1);
+ sw('persoTc','tc',CLOTH,CLOTHN,B.top??0xd8262b,0);sw('persoBc','bc',CLOTH,CLOTHN,B.bot??0x1b2a4a,0);sw('persoShc','shc',CLOTH,CLOTHN,B.shoe??0xf2f2ee,0);
+ $('persoView').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',+b.dataset.z===(STU.zoom|0));b.setAttribute('aria-pressed',+b.dataset.z===(STU.zoom|0));b.onclick=()=>{blip();STU.zoom=+b.dataset.z;buildPerso();b.focus()}});
+ $('persoReset').onclick=()=>{blip();for(const k of LOOKK)S[k+n]=-1;saveS();lookApply(fighters[f]);buildPerso();$('persoReset').focus()}}
 /* ---------- menu principal, pause, options (réglages gardés d'une partie à l'autre) ---------- */
 const Q0=matchMedia('(pointer:coarse)').matches?1:2;
-const S=Object.assign({time:90,diff:1,rounds:2,music:1,vol:35,rain:1,blood:1,fin:1,jojo:1,jojoStock:0,q:-1,qa:Q0,fps:0,p1d:0,p2d:1,mocap:1,g1:0,g2:6,sk1:-1,sk2:-1},(()=>{try{return JSON.parse(localStorage.getItem('bdr-settings')||'{}')}catch(e){return{}}})());
+const S=Object.assign({time:90,diff:1,rounds:2,music:1,vol:35,rain:1,blood:1,fin:1,jojo:1,jojoStock:0,q:-1,qa:Q0,fps:0,p1d:0,p2d:1,mocap:1,g1:0,g2:6,sk1:-1,sk2:-1,hc1:-1,hc2:-1,ec1:-1,ec2:-1,tc1:-1,tc2:-1,bc1:-1,bc2:-1,shc1:-1,shc2:-1,hs1:-1,hs2:-1,bd1:-1,bd2:-1},(()=>{try{return JSON.parse(localStorage.getItem('bdr-settings')||'{}')}catch(e){return{}}})());
 const QN=['Bas','Moyen','Haut'];let QL=-1;
 const qLvl=()=>S.q>=0?S.q:clamp(S.qa|0,0,2);
 function qApply(){const q=qLvl(),e=$('qAuto');if(e)e.textContent=S.q<0?'· '+QN[q]:'';QL=q;if(TESTM)return;
@@ -2388,13 +2430,13 @@ async function netJoin(code){code=(code||'').toUpperCase().replace(/[^A-Z0-9]/g,
  const peer=new P(pjOpts());NET={role:'guest',peer,code,live:false};onlView();$('onlK').textContent='Partie';$('onlShow').textContent=code;$('onlShare').hidden=true;$('onlGo').disabled=true;onlMsg('Connexion à la partie…');
  peer.on('error',netPeerErr);
  peer.on('open',()=>{const ev=peer.connect('bdr-'+code,{label:'ev',reliable:true,serialization:'json'}),st=peer.connect('bdr-'+code,{label:'st',reliable:false,serialization:'raw'});NET.ev=ev;NET.st=st;
-  ev.on('open',()=>{onlMsg('Connecté ! Ton ami va lancer le combat.');netEv({t:'g',v:S.g1|0,sk:S.sk1|0});netPing();tone(660,990,.1,.12,'triangle')});ev.on('data',netRecv);ev.on('close',netLost);ev.on('error',netLost);
+  ev.on('open',()=>{onlMsg('Connecté ! Ton ami va lancer le combat.');netEv({t:'g',v:S.g1|0,sk:S.sk1|0,lk:myLook()});netPing();tone(660,990,.1,.12,'triangle')});ev.on('data',netRecv);ev.on('close',netLost);ev.on('error',netLost);
   st.on('data',netSnapIn)})}
 /* messages fiables (JSON) dans les deux sens */
 function netRecv(m){if(!NET||!m)return;
  if(m.t==='p'){netEv({t:'P',s:m.s});return}if(m.t==='P'){const r=performance.now()-m.s;NET.rtt=NET.rtt==null?r:NET.rtt*.7+r*.3;netLabel();return}
  if(m.t==='full'){onlMsg('Cette partie est déjà complète.',true);return}
- if(NETH){if(m.t==='g'){NET.g2=m.v|0;NET.sk2=m.sk==null?-1:m.sk|0;if(fighters[1])skinApply(fighters[1]);return}if(m.t==='i'){NET.inB=m.b|0;NET.ax=[+m.x||0,+m.y||0]}else if(m.t==='a'&&NETA.has(m.a)&&(state==='fight'||state==='police'))doAct(m.a,1);return}
+ if(NETH){if(m.t==='g'){NET.g2=m.v|0;NET.lk2=m.lk||{sk:m.sk==null?-1:m.sk|0};if(fighters[1])lookApply(fighters[1]);return}if(m.t==='i'){NET.inB=m.b|0;NET.ax=[+m.x||0,+m.y||0]}else if(m.t==='a'&&NETA.has(m.a)&&(state==='fight'||state==='police'))doAct(m.a,1);return}
  /* invité */
  if(m.t==='start')netGuestStart(m);
  else if(!NETG)return;
@@ -2431,12 +2473,12 @@ function netGuest(dt){const N=NET;if(!N)return;
  const L=netBodies(),n=Math.min(L.length,b[7]|0,a[7]|0);
  for(let i=0;i<n;i++){const o=NETH0+i*7,B=L[i];B.position.set(a[o]+(b[o]-a[o])*k,a[o+1]+(b[o+1]-a[o+1])*k,a[o+2]+(b[o+2]-a[o+2])*k);
   NQ1.set(a[o+3],a[o+4],a[o+5],a[o+6]);NQ2.set(b[o+3],b[o+4],b[o+5],b[o+6]);NQ1.slerp(NQ2,k);B.quaternion.set(NQ1.x,NQ1.y,NQ1.z,NQ1.w)}}
-function netGuestStart(m){if(!NET)return;NET.live=true;NET.skH=m.sk==null?-1:m.sk|0;NET.saved=NET.saved||{jojo:S.jojo,rounds:S.rounds,time:S.time};S.jojo=0;S.rounds=+m.rounds||2;S.time=+m.time||0;
+function netGuestStart(m){if(!NET)return;NET.live=true;NET.lkH=m.lk||{sk:m.sk==null?-1:m.sk|0};NET.saved=NET.saved||{jojo:S.jojo,rounds:S.rounds,time:S.time};S.jojo=0;S.rounds=+m.rounds||2;S.time=+m.time||0;
  if(m.map&&MAPS[m.map]&&m.map!==S.map)applyMap(m.map);applyS();NETG=true;DUO=false;PL=['k','k'];SPLT=null;mode='fight';initA();
  $('panel').hidden=true;$('start').hidden=true;document.body.classList.remove('inmenu');hideOver();tutEnd();
  wins=[0,0];round=1;drawWins();spawn();state='fight';NET.snaps=[];NET.rt=null;refreshLabels();netLabel();banner('Baston !','Tu joues Dédé',1400)}
 function netHostStart(){if(!NET||NETH||!NET.ev||!NET.ev.open)return;NET.live=true;NET.saved={jojo:S.jojo};S.jojo=0;applyS();
- netEv({t:'start',map:S.map,rounds:S.rounds,time:S.time,sk:S.sk1|0});hidePanel();start('net');netLabel();banner('Baston !','Tu joues Kévin · ton ami joue Dédé',1400)}
+ netEv({t:'start',map:S.map,rounds:S.rounds,time:S.time,sk:S.sk1|0,lk:myLook()});hidePanel();start('net');netLabel();banner('Baston !','Tu joues Kévin · ton ami joue Dédé',1400)}
 $('onlHost').addEventListener('click',()=>{blip();netHost()});
 $('onlJoin').addEventListener('click',()=>{blip();netJoin($('onlCode').value)});
 $('onlCode').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();netJoin($('onlCode').value)}else if(e.key==='Escape'){$('onlCode').blur();press('Escape')}});
@@ -2460,7 +2502,7 @@ const initA=()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioCont
 addEventListener('pointerdown',initA);addEventListener('keydown',initA);
 document.body.classList.add('inmenu');applyMap(S.map in MAPS?S.map:'rue',true);applyS();refreshLabels();tutoMark();menuShow('main');
 requestAnimationFrame(loop);
-window.__game={get NET(){return NET},get NETG(){return NETG},get NETH(){return NETH},netBodies,get DUO(){return DUO},get PL(){return PL},get GP(){return GP},get TUT(){return TUT},get ST(){return ST},showOver,get JJ(){return JJ},get fighters(){return fighters},get state(){return state},press,keys,doAct,get BIND(){return BIND}};if(TESTM)Object.assign(window.__game,{world,cam,R,scene,POL,BB,TD:()=>TD,MV,PUP,CAP,GSD,get PERSO(){return PERSO},STU,makeLook,COLS,THREE,getUp,fallDown,koPlay,legCheck,tdStart,tdInput,strike,hsWin,get clock(){return clock}});
+window.__game={get NET(){return NET},get NETG(){return NETG},get NETH(){return NETH},netBodies,get DUO(){return DUO},get PL(){return PL},get GP(){return GP},get TUT(){return TUT},get ST(){return ST},showOver,get JJ(){return JJ},get fighters(){return fighters},get state(){return state},press,keys,doAct,get BIND(){return BIND}};if(TESTM)Object.assign(window.__game,{world,cam,R,scene,POL,BB,TD:()=>TD,MV,PUP,CAP,GSD,lookOf,HAIRC,CLOTH,EYEC,get PERSO(){return PERSO},STU,makeLook,COLS,THREE,getUp,fallDown,koPlay,legCheck,tdStart,tdInput,strike,hsWin,get clock(){return clock}});
 }
 </script>
 </body></html>
